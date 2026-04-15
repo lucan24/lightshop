@@ -3,7 +3,7 @@
  * Loaded synchronously from lightshop.html before lightshop.js
  */
 window.LIGHTSHOP_PUBLISH = {
-  /** Full site origin, no trailing slash, e.g. "https://www.yourdomain.com" */
+  /** Full site origin, no trailing slash, e.g. "" */
   siteUrl: "",
   /** Path to this app on your domain (leading slash) */
   indexPath: "/lightshop.html",
