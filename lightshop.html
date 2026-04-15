@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Lightshop — live shopping</title>
+<meta name="description" content="Watch live sellers, grab exclusive flash deals, and buy directly from creators you trust. 340+ streams live right now."/>
+<meta property="og:title" content="Lightshop — live shopping"/>
+<meta property="og:description" content="Live shopping with real sellers. Flash deals, instant checkout."/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="theme-color" content="#C0000A"/>
+<meta name="referrer" content="strict-origin-when-cross-origin"/>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="./favicon.svg"/>
+<script src="./publish-config.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="./lightshop.css"/>
+<link rel="stylesheet" href="./lightshop.pages.css"/>
+<style></style>
+</head>
+<body>
+
+<!-- SOCIAL PROOF TOAST -->
+<div id="sp-toast" style="position:fixed;bottom:24px;left:24px;z-index:99998;transform:translateX(-120%);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);background:#fff;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 32px rgba(0,0,0,0.18);border:1px solid #FFD6D6;max-width:300px;">
+  <div id="sp-emoji" style="font-size:28px;flex-shrink:0;">👟</div>
+  <div>
+    <div id="sp-msg" style="font-size:13px;font-weight:600;color:#1a0000;line-height:1.3;"></div>
+    <div id="sp-sub" style="font-size:11px;color:#6b5050;margin-top:2px;"></div>
+  </div>
+</div>
+
+<!-- NOTIFY BANNER (top, below bar) -->
+<div id="notify-banner" style="display:none;position:fixed;top:40px;left:0;right:0;z-index:9998;background:#1a0000;padding:10px 20px;align-items:center;justify-content:center;gap:16px;">
+  <span style="font-size:13px;color:#fff;">🔔 <strong>Casey Rivera</strong> just went live — Air Trainer Pro drop!</span>
+  <button onclick="go('watch');document.getElementById('notify-banner').style.display='none';" style="background:#E8000D;color:#fff;border:none;padding:5px 14px;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;">Watch now →</button>
+  <button onclick="document.getElementById('notify-banner').style.display='none';" style="background:none;border:none;color:rgba(255,255,255,0.5);font-size:16px;cursor:pointer;padding:0 4px;">×</button>
+</div>
+<div id="bar">
+  <div id="blogo">light<span>shop</span></div>
+  <button class="tb" id="tb-home"      onclick="go('home')">Home</button>
+  <button class="tb" id="tb-watch"     onclick="go('watch')">🔴 Watch</button>
+  <button class="tb" id="tb-lightning" onclick="go('lightning')">⚡ Lightning</button>
+  <button class="tb" id="tb-following" onclick="go('following')" style="display:none">⭐ Following</button>
+  <button class="tb" id="tb-history"   onclick="go('history')" style="display:none">🎟️ History</button>
+  <div style="margin-left:auto;padding-right:16px;display:flex;align-items:center;gap:8px;flex-shrink:0;">
+    <span id="bar-user" style="font-size:12px;color:rgba(255,255,255,0.7);display:none;"></span>
+    <button class="tb" id="tb-sell" onclick="go('sell')" style="background:rgba(255,255,255,0.12);color:#fff;border-left:1px solid rgba(255,255,255,0.15);border-right:none;font-weight:700;">💰 Start Selling</button>
+    <button id="bar-auth-btn" onclick="openAuth('login')" style="height:26px;padding:0 14px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:99px;color:#fff;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;">Sign in</button>
+    <button id="bar-logout-btn" onclick="logout()" style="height:26px;padding:0 14px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.2);border-radius:99px;color:#fff;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;display:none;white-space:nowrap;">Log out</button>
+    <a id="bar-support" href="mailto:support@lightshop.com" style="height:26px;padding:0 12px;display:flex;align-items:center;color:rgba(255,255,255,0.85);font-size:11px;font-weight:600;text-decoration:none;border-left:1px solid rgba(255,255,255,0.12);white-space:nowrap;" title="Contact support">Support</a>
+  </div>
+</div>
+
+<div id="publish-demo-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:5000001;background:#0d0000;color:rgba(255,220,220,0.95);padding:10px 20px;align-items:center;justify-content:center;gap:14px;font-size:12px;font-family:'DM Sans',sans-serif;border-top:1px solid rgba(232,0,13,0.45);box-shadow:0 -4px 24px rgba(0,0,0,0.35);flex-wrap:wrap;">
+  <span style="text-align:center;max-width:min(900px,95vw);line-height:1.45;"><strong>Demo</strong> — Live streams, inventory, and card checkout are simulated in the browser until you connect a backend and Stripe. Replace <code style="background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">publish-config.js</code> with your real <code style="background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">siteUrl</code> for canonical and social previews.</span>
+  <button type="button" onclick="var b=document.getElementById('publish-demo-banner');if(b){b.style.display='none';document.body.style.paddingBottom='';}" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.28);color:#fff;padding:5px 12px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0;">Dismiss</button>
+</div>
+
+<!-- AUTH MODAL OVERLAY -->
+<div id="auth-overlay" style="display:none;position:fixed;inset:0;z-index:6000000;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:400px;margin:20px;box-shadow:0 24px 60px rgba(0,0,0,0.3);overflow:hidden;">
+    <!-- modal header -->
+    <div style="background:linear-gradient(135deg,#C0000A,#7a0006);padding:28px 28px 24px;position:relative;">
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px;" id="auth-title">Welcome back</div>
+      <div style="font-size:13px;color:rgba(255,220,220,0.85);margin-top:4px;" id="auth-sub">Sign in to see your followed creators</div>
+      <button onclick="closeAuth()" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.15);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;">×</button>
+    </div>
+    <!-- tabs -->
+    <div style="display:flex;border-bottom:1px solid #FFD6D6;">
+      <button id="tab-login" onclick="switchTab('login')" style="flex:1;padding:12px;border:none;background:none;font-size:13px;font-weight:600;color:#E8000D;border-bottom:2px solid #E8000D;cursor:pointer;font-family:'DM Sans',sans-serif;">Sign in</button>
+      <button id="tab-signup" onclick="switchTab('signup')" style="flex:1;padding:12px;border:none;background:none;font-size:13px;font-weight:500;color:#999;cursor:pointer;font-family:'DM Sans',sans-serif;border-bottom:2px solid transparent;">Create account</button>
+    </div>
+    <!-- form body -->
+    <div style="padding:24px 28px 28px;">
+      <div id="signup-name-row" style="display:none;margin-bottom:14px;">
+        <label style="font-size:12px;font-weight:600;color:#333;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;">Your name</label>
+        <input id="inp-name" type="text" placeholder="e.g. Alex" style="width:100%;padding:10px 14px;border:1px solid #FFD6D6;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='#E8000D'" onblur="this.style.borderColor='#FFD6D6'"/>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:12px;font-weight:600;color:#333;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;">Email</label>
+        <input id="inp-email" type="email" placeholder="you@example.com" style="width:100%;padding:10px 14px;border:1px solid #FFD6D6;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='#E8000D'" onblur="this.style.borderColor='#FFD6D6'"/>
+      </div>
+      <div style="margin-bottom:20px;">
+        <label style="font-size:12px;font-weight:600;color:#333;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;">Password</label>
+        <input id="inp-pass" type="password" placeholder="••••••••" style="width:100%;padding:10px 14px;border:1px solid #FFD6D6;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='#E8000D'" onblur="this.style.borderColor='#FFD6D6'" onkeydown="if(event.key==='Enter')submitAuth()"/>
+      </div>
+      <div id="auth-error" style="display:none;color:#E8000D;font-size:13px;margin-bottom:14px;padding:8px 12px;background:#FFF0F0;border-radius:6px;"></div>
+      <button onclick="submitAuth()" style="width:100%;padding:12px;background:#E8000D;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background 0.15s;box-shadow:0 4px 20px rgba(232,0,13,0.4);" onmouseover="this.style.background='#b50009'" onmouseout="this.style.background='#E8000D'" id="auth-submit-btn">Sign in</button>
+      <div id="signup-terms" style="display:none;font-size:11px;color:#999;text-align:center;margin-top:12px;">By signing up you agree to our <a href="#" onclick="go('terms');closeAuth();return false;" style="color:#E8000D;">Terms</a> and <a href="#" onclick="go('privacy');closeAuth();return false;" style="color:#E8000D;">Privacy Policy</a>.</div>
+    </div>
+  </div>
+</div>
+
+<!--
+  Checkout is a DEMO: card data never leaves the browser securely tokenized.
+  Production: use Stripe Checkout or Elements (https://stripe.com/docs) — never POST raw card numbers to your own server.
+-->
+<div id="checkout-overlay" style="display:none;position:fixed;inset:0;z-index:5000000;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;box-sizing:border-box;" onclick="if(event.target===this)window.closeCheckout&&window.closeCheckout()">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,0.35);">
+    <div style="background:linear-gradient(135deg,#C0000A,#7a0006);padding:22px 24px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;">Checkout</div>
+        <div style="font-size:12px;color:rgba(255,220,220,0.9);margin-top:4px;">Shipping + payment (demo flow)</div>
+      </div>
+        <button type="button" onclick="window.closeCheckout&&window.closeCheckout()" style="background:rgba(255,255,255,0.15);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;flex-shrink:0;">×</button>
+    </div>
+    <div style="padding:20px 24px 24px;">
+      <div style="background:#FFF5F5;border:1px solid #FFD6D6;border-radius:10px;padding:12px 14px;margin-bottom:18px;">
+        <div style="font-size:11px;font-weight:700;color:#8b4040;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Order</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span id="co-emoji" style="font-size:28px;">📦</span>
+          <div style="flex:1;min-width:0;">
+            <div id="co-item" style="font-weight:700;color:#1a0000;font-size:15px;">—</div>
+            <div id="co-host" style="font-size:12px;color:#6b5050;margin-top:2px;">—</div>
+          </div>
+          <div id="co-price" style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#E8000D;">—</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px dashed #FFD6D6;font-size:13px;color:#333;">
+          <span>Est. shipping</span>
+          <span id="co-ship-fee" style="font-weight:700;">$5.99</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:15px;font-weight:800;color:#1a0000;">
+          <span>Total</span>
+          <span id="co-total">—</span>
+        </div>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:#333;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Ship to</div>
+      <div style="display:grid;gap:10px;margin-bottom:16px;">
+        <input id="co-ship-name" type="text" placeholder="Full name" autocomplete="name" style="width:100%;padding:10px 12px;border:1px solid #FFD6D6;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;box-sizing:border-box;outline:none;"/>
+        <input id="co-ship-line1" type="text" placeholder="Address line 1" autocomplete="address-line1" style="width:100%;padding:10px 12px;border:1px solid #FFD6D6;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;box-sizing:border-box;outline:none;"/>
+        <input id="co-ship-line2" type="text" placeholder="Apt, suite (optional)" autocomplete="address-line2" style="width:100%;padding:10px 12px;border:1px solid #FFD6D6;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;box-sizing:border-box;outline:none;"/>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input id="co-ship-city" type="text" placeholder="City" autocomplete="address-level2" style="width:100%;padding:10px 12px;border:1px solid #FFD6D6;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;box-sizing:border-box;outline:none;"/>
+          <input id="co-ship-state" type="text" placeholder="State / Province" autocomplete="address-level1" style="width:100%;padding:10px 12px;border:1px solid #FFD6D6;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;box-sizing:border-box;outline:none;"/>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input id="co-ship-zip" type="text" placeholder="ZIP / Postal" autocomplete="postal-code" style="width:100%;padding:10px 12px;border:1px solid #FFD6D6;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;box-sizing:border-box;outline:none;"/>
+          <select id="co-ship-country" style="width:100%;padding:10px 12px;border:1px solid #FFD6D6;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;box-sizing:border-box;outline:none;background:#fff;">
+            <option value="US">United States</option>
+            <option value="CA">Canada</option>
+            <option value="GB">United Kingdom</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:#333;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Pay with</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid #FFD6D6;border-radius:8px;cursor:pointer;font-size:14px;">
+          <input type="radio" name="co-pay" value="card" checked onchange="window.coPayMethodChanged&&window.coPayMethodChanged()"/>
+          <span>Credit or debit card <span style="color:#6b5050;font-size:12px;">(demo form)</span></span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid #FFD6D6;border-radius:8px;cursor:pointer;font-size:14px;">
+          <input type="radio" name="co-pay" value="paypal" onchange="window.coPayMethodChanged&&window.coPayMethodChanged()"/>
+          <span>PayPal <span style="color:#6b5050;font-size:12px;">(wire up with Stripe / Braintree)</span></span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid #FFD6D6;border-radius:8px;cursor:pointer;font-size:14px;">
+          <input type="radio" name="co-pay" value="apple" onchange="window.coPayMethodChanged&&window.coPayMethodChanged()"/>
+          <span>Apple Pay <span style="color:#6b5050;font-size:12px;">(Stripe Payment Request Button)</span></span>
+        </label>
+      </div>
+      <div id="co-card-panel">
+        <div style="font-size:11px;font-weight:700;color:#333;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Card</div>
+        <div style="display:grid;gap:10px;margin-bottom:12px;">
+          <input id="co-card-name" type="text" placeholder="Name on card" autocomplete="cc-name" style="width:100%;padding:10px 12px;border:1px solid #FFD6D6;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;box-sizing:border-box;outline:none;"/>
+          <input id="co-card-num" type="text" placeholder="Card number (try 4242 4242 4242 4242)" inputmode="numeric" autocomplete="cc-number" style="width:100%;padding:10px 12px;border:1px solid #FFD6D6;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;box-sizing:border-box;outline:none;"/>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <input id="co-card-exp" type="text" placeholder="MM / YY" autocomplete="cc-exp" style="width:100%;padding:10px 12px;border:1px solid #FFD6D6;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;box-sizing:border-box;outline:none;"/>
+            <input id="co-card-cvv" type="text" placeholder="CVC" inputmode="numeric" autocomplete="cc-csc" style="width:100%;padding:10px 12px;border:1px solid #FFD6D6;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;box-sizing:border-box;outline:none;"/>
+          </div>
+        </div>
+      </div>
+      <div id="co-wallet-hint" style="display:none;font-size:13px;color:#6b5050;background:#f8f8f8;padding:12px;border-radius:8px;margin-bottom:12px;line-height:1.45;">
+        For real PayPal or Apple Pay, use a payments provider (e.g. <strong>Stripe Checkout</strong> or <strong>Stripe Elements</strong> with the Payment Request Button). This demo only completes test orders with <strong>Card</strong>.
+      </div>
+      <p id="co-prod-note" style="font-size:11px;color:#8b5050;line-height:1.45;margin:0 0 12px;padding:10px;background:#fafafa;border-radius:8px;border:1px solid #eee;">
+        <strong>Going live:</strong> Do not send card numbers to your own server. Use Stripe (or similar) so the browser talks to their PCI-compliant fields; your backend only stores a payment intent ID and shipping JSON.
+      </p>
+      <div id="co-err" style="display:none;color:#E8000D;font-size:13px;margin-bottom:12px;padding:10px 12px;background:#FFF0F0;border-radius:8px;"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" onclick="window.submitCheckout&&window.submitCheckout()" style="flex:1;min-width:140px;padding:14px;background:#E8000D;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:800;font-family:'DM Sans',sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(232,0,13,0.35);">Place order</button>
+        <button type="button" onclick="window.closeCheckout&&window.closeCheckout()" style="padding:14px 20px;background:#fff;color:#333;border:1.5px solid #FFD6D6;border-radius:10px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;">Cancel</button>
+      </div>
+      <p id="co-guest-hint" style="font-size:12px;color:#999;margin:14px 0 0;text-align:center;">Sign in to save orders in History. Guest checkout still works in this demo.</p>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD PAGE -->
+
+<div id="p-home" class="pg" style="display:none"><style>
+:root {
+  --black: #1a0000;
+  --white: #ffffff;
+  --cream: #FFF0F0;
+  --green: #E8000D;
+  --green-light: #FFD6D6;
+  --red: #E8000D;
+  --muted: #6b5050;
+  --border: #FFD6D6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--white);
+  color: var(--black);
+  overflow-x: hidden;
+}
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px; height: 60px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 20px;
+  letter-spacing: -0.5px;
+  color: var(--black);
+  text-decoration: none;
+}
+.logo span { color: #E8000D; }
+.nav-links { display: flex; align-items: center; gap: 28px; }
+.nav-links a { font-size: 14px; color: var(--muted); text-decoration: none; transition: color 0.15s; }
+.nav-links a:hover { color: var(--black); }
+.nav-actions { display: flex; align-items: center; gap: 12px; }
+.btn-outline {
+  padding: 8px 18px; border: 1px solid var(--border);
+  border-radius: 99px; font-size: 13px; font-family: 'DM Sans', sans-serif;
+  background: none; cursor: pointer; color: var(--black);
+  transition: border-color 0.15s, background 0.15s;
+  text-decoration: none; display: inline-flex; align-items: center;
+}
+.btn-outline:hover { border-color: #E8000D; background: #FFF0F0; }
+.btn-solid {
+  padding: 8px 20px; border: none;
+  border-radius: 99px; font-size: 13px; font-family: 'DM Sans', sans-serif;
+  background: #E8000D; color: var(--white); cursor: pointer;
+  transition: background 0.15s;
+  text-decoration: none; display: inline-flex; align-items: center;
+}
+.btn-solid:hover { background: #b50009; }
+
+/* HERO */
+.hero {
+  padding: 80px 40px 60px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.hero-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #E8000D; background: #ffe8dc;
+  padding: 5px 12px; border-radius: 99px;
+  margin-bottom: 24px;
+}
+.hero-label .dot { width: 6px; height: 6px; border-radius: 50%; background: #E8000D; animation: pulse 1.5s infinite; }
+ }
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(40px, 5vw, 62px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  margin-bottom: 20px;
+}
+.hero h1 em { font-style: normal; color: #E8000D; }
+.hero p {
+  font-size: 17px; line-height: 1.65; color: #555;
+  max-width: 440px; margin-bottom: 36px;
+  font-weight: 300;
+}
+.hero-cta { display: flex; align-items: center; gap: 14px; }
+.btn-hero {
+  padding: 14px 30px; border: none;
+  border-radius: 99px; font-size: 15px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+  background: #E8000D; color: var(--white); cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+  text-decoration: none;
+}
+.btn-hero:hover { background: #b50009; transform: translateY(-1px); }
+.btn-hero-secondary {
+  font-size: 14px; color: var(--muted); text-decoration: none;
+  display: flex; align-items: center; gap: 6px;
+  transition: color 0.15s;
+}
+.btn-hero-secondary:hover { color: var(--black); }
+
+.hero-visual {
+  position: relative;
+}
+.hero-card-stack { position: relative; height: 380px; }
+.stream-card-hero {
+  position: absolute;
+  background: #E8000D;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 48px rgba(0,0,0,0.18);
+}
+.stream-card-hero.main {
+  width: 280px; height: 360px;
+  top: 0; left: 50%; transform: translateX(-50%);
+  z-index: 3;
+}
+.stream-card-hero.back1 {
+  width: 240px; height: 320px;
+  top: 24px; left: 10%;
+  z-index: 1; opacity: 0.5; filter: blur(1px);
+  transform: rotate(-5deg);
+}
+.stream-card-hero.back2 {
+  width: 240px; height: 320px;
+  top: 24px; right: 5%;
+  z-index: 2; opacity: 0.6;
+  transform: rotate(4deg);
+}
+.card-inner { width: 100%; height: 100%; position: relative; background: linear-gradient(160deg,#1c1c2e,#0e1f18); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; }
+.card-avatar { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne',sans-serif; font-weight: 700; font-size: 18px; position: absolute; top: 16px; left: 50%; transform: translateX(-50%); border: 2px solid rgba(255,255,255,0.2); }
+.card-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--red); color: #fff; font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 4px; margin-bottom: 8px; letter-spacing: 0.5px; }
+.card-badge-dot { width: 5px; height: 5px; border-radius: 50%; background: #fff; animation: pulse 1.5s infinite; }
+.card-name { font-family: 'Syne',sans-serif; font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.card-viewers { font-size: 12px; color: rgba(255,220,220,0.85); margin-bottom: 12px; }
+.card-pill { display: inline-block; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.85); font-size: 12px; padding: 5px 10px; border-radius: 99px; }
+.floating-badge {
+  position: absolute;
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  font-size: 12px;
+  font-weight: 500;
+  display: flex; align-items: center; gap: 8px;
+  z-index: 10;
+  white-space: nowrap;
+}
+.floating-badge.sale { top: 20px; right: -10px; }
+.floating-badge.viewers { bottom: 40px; left: -20px; }
+.badge-icon { font-size: 16px; }
+
+/* STATS BAR */
+.stats-bar {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--cream);
+  padding: 24px 40px;
+  display: flex; justify-content: center; gap: 80px;
+}
+.stat { text-align: center; }
+.stat-num { font-family: 'Syne',sans-serif; font-size: 28px; font-weight: 800; color: var(--black); letter-spacing: -1px; }
+.stat-label { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+/* LIVE NOW */
+.section { max-width: 1200px; margin: 0 auto; padding: 64px 40px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 32px; }
+.section-title { font-family: 'Syne',sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+.section-title .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red); margin-right: 8px; animation: pulse 1.5s infinite; }
+.see-all { font-size: 13px; color: var(--muted); text-decoration: none; transition: color 0.15s; }
+.see-all:hover { color: #E8000D; }
+
+.streams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+.stream-card {
+  border-radius: 12px; overflow: hidden; background: #E8000D;
+  cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+  text-decoration: none; display: block;
+}
+.stream-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.15); }
+.stream-thumb {
+  height: 200px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 48px;
+}
+.stream-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%); }
+.stream-live-tag { position: absolute; top: 10px; left: 10px; background: var(--red); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.5px; }
+.stream-viewers-tag { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.6); color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 4px; }
+.stream-host-tag { position: absolute; bottom: 10px; left: 10px; display: flex; align-items: center; gap: 6px; }
+.host-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; font-family: 'Syne',sans-serif; color: #fff; border: 1.5px solid rgba(255,255,255,0.3); }
+.host-label { font-size: 12px; color: #fff; font-weight: 500; }
+.stream-info { padding: 12px 14px 14px; background: #fff; }
+.stream-info-title { font-size: 14px; font-weight: 500; color: var(--black); margin-bottom: 4px; }
+.stream-info-cat { font-size: 12px; color: var(--muted); }
+
+/* CATEGORIES */
+.categories-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.cat-card {
+  border: 1px solid var(--border); border-radius: 12px;
+  padding: 24px 20px; cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+  text-decoration: none; display: block;
+}
+.cat-card:hover { border-color: #E8000D; background: #FFF0F0; transform: translateY(-2px); }
+.cat-icon { font-size: 32px; margin-bottom: 12px; }
+.cat-name { font-family: 'Syne',sans-serif; font-size: 15px; font-weight: 700; color: var(--black); margin-bottom: 4px; }
+.cat-count { font-size: 13px; color: var(--muted); }
+
+/* FEATURED HOST */
+.host-banner {
+  background: #E8000D; border-radius: 16px;
+  padding: 48px 48px;
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: center; gap: 40px;
+  margin: 0 40px;
+  max-width: 1120px;
+  margin-left: auto; margin-right: auto;
+}
+.host-banner-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #E8000D; margin-bottom: 12px; }
+.host-banner h2 { font-family: 'Syne',sans-serif; font-size: 32px; font-weight: 800; color: #fff; letter-spacing: -1px; margin-bottom: 8px; }
+.host-banner p { font-size: 15px; color: rgba(255,220,220,0.85); line-height: 1.6; margin-bottom: 24px; font-weight: 300; }
+.btn-green {
+  padding: 12px 26px; border: none;
+  border-radius: 99px; font-size: 14px; font-weight: 500; font-family: 'DM Sans',sans-serif;
+  background: #E8000D; color: #fff; cursor: pointer;
+  transition: background 0.15s;
+  text-decoration: none; display: inline-flex; align-items: center;
+}
+.btn-green:hover { background: #b50009; }
+.host-avatars { display: flex; gap: -8px; }
+.big-avatar { width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne',sans-serif; font-size: 28px; font-weight: 800; color: #fff; border: 3px solid rgba(255,255,255,0.1); }
+
+/* UPCOMING */
+.upcoming-list { display: flex; flex-direction: column; gap: 1px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.upcoming-row {
+  display: grid; grid-template-columns: 60px 1fr auto;
+  align-items: center; gap: 20px;
+  padding: 16px 20px;
+  background: #fff;
+  transition: background 0.15s;
+  cursor: pointer;
+}
+.upcoming-row:hover { background: var(--cream); }
+.upcoming-row + .upcoming-row { border-top: 1px solid var(--border); }
+.upcoming-time { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.3; }
+.upcoming-time strong { display: block; font-size: 16px; font-weight: 600; color: var(--black); font-family: 'Syne',sans-serif; }
+.upcoming-info-title { font-size: 14px; font-weight: 500; color: var(--black); }
+.upcoming-info-host { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.upcoming-tag { font-size: 11px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); }
+
+/* FOOTER */
+footer {
+  margin-top: 80px;
+  border-top: 1px solid var(--border);
+  padding: 32px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px; color: var(--muted);
+}
+footer a { color: var(--muted); text-decoration: none; margin-left: 20px; }
+footer a:hover { color: var(--black); }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+.hero h1, .hero p, .hero-cta { animation: fadeUp 0.5s ease both; }
+.hero p { animation-delay: 0.08s; }
+.hero-cta { animation-delay: 0.16s; }
+</style><nav>
+  <a href="#" class="logo" onclick="go('home');return false;">light<span>shop</span></a>
+  <div class="nav-links">
+    <a href="#" onclick="go('watch');return false;">Watch</a>
+    <a href="#" onclick="go('lightning');return false;">⚡ Lightning</a>
+    <a href="#" onclick="go('sell');return false;">Sell</a>
+  </div>
+  <div class="nav-actions">
+    <a href="#" class="btn-outline" onclick="go('watch');return false;">Join a stream</a>
+    <a href="#" class="btn-solid" onclick="go('sell');return false;">Start selling</a>
+  </div>
+</nav><!-- ACTIVITY TICKER -->
+<div style="background:#E8000D;overflow:hidden;height:32px;display:flex;align-items:center;">
+  <div style="white-space:nowrap;animation:ticker 28s linear infinite;display:flex;align-items:center;gap:0;" id="ticker-track">
+    <span style="font-size:12px;color:#fff;padding:0 32px;font-weight:600;">🔥 Alex just bought Air Trainer Pro</span>
+    <span style="font-size:12px;color:rgba(255,255,255,0.5);">•</span>
+    <span style="font-size:12px;color:#fff;padding:0 32px;font-weight:600;">👁 1,284 people watching Casey Rivera right now</span>
+    <span style="font-size:12px;color:rgba(255,255,255,0.5);">•</span>
+    <span style="font-size:12px;color:#fff;padding:0 32px;font-weight:600;">⚡ Flash deal: Glow Up Kit — 35% off for 18 more minutes</span>
+    <span style="font-size:12px;color:rgba(255,255,255,0.5);">•</span>
+    <span style="font-size:12px;color:#fff;padding:0 32px;font-weight:600;">🛒 Sarah, Mike, and 42 others just joined Maya R.'s stream</span>
+    <span style="font-size:12px;color:rgba(255,255,255,0.5);">•</span>
+    <span style="font-size:12px;color:#fff;padding:0 32px;font-weight:600;">🔴 Dev L. just went live — Vintage Fender drop!</span>
+    <span style="font-size:12px;color:rgba(255,255,255,0.5);">•</span>
+    <span style="font-size:12px;color:#fff;padding:0 32px;font-weight:600;">💰 $2,400 in sales in the last hour</span>
+    <span style="font-size:12px;color:rgba(255,255,255,0.5);">•</span>
+    <span style="font-size:12px;color:#fff;padding:0 32px;font-weight:600;">🔥 Alex just bought Air Trainer Pro</span>
+    <span style="font-size:12px;color:rgba(255,255,255,0.5);">•</span>
+    <span style="font-size:12px;color:#fff;padding:0 32px;font-weight:600;">👁 1,284 people watching Casey Rivera right now</span>
+    <span style="font-size:12px;color:rgba(255,255,255,0.5);">•</span>
+    <span style="font-size:12px;color:#fff;padding:0 32px;font-weight:600;">⚡ Flash deal: Glow Up Kit — 35% off for 18 more minutes</span>
+  </div>
+</div>
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="hero-label"><div class="dot"></div> 340 streams live right now</div>
+    <h1>Shop live.<br><em>Buy smarter.</em></h1>
+    <p>Watch creators sell in real time, ask questions, and grab exclusive deals — all before they sell out.</p>
+    <div class="hero-cta">
+      <a href="#" onclick="go('watch');return false;" class="btn-hero">▶ Watch live</a>
+      <a href="#" onclick="openAuth('signup');return false;" class="btn-hero-secondary" style="color:#E8000D;font-weight:600;border:2px solid #FFD6D6;padding:10px 20px;border-radius:99px;">Create account →</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card-stack">
+      <div class="stream-card-hero back1">
+        <div class="card-inner" style="background: linear-gradient(160deg,#1a1a2e,#16213e);">
+          <div class="card-avatar" style="background:#E8000D; top:20px;">RM</div>
+        </div>
+      </div>
+      <div class="stream-card-hero back2">
+        <div class="card-inner" style="background: linear-gradient(160deg,#1e2a1a,#0e1f14);">
+          <div class="card-avatar" style="background:#E8000D; top:20px;">SL</div>
+        </div>
+      </div>
+      <div class="stream-card-hero main">
+        <div class="card-inner">
+          <div class="card-avatar" style="background:#C0000A; color:#ffd5cc;">CR</div>
+          <div>
+            <div class="card-badge"><div class="card-badge-dot"></div> LIVE</div>
+            <div class="card-name">StyleDrop w/ Casey</div>
+            <div class="card-viewers">👁 1,284 watching</div>
+            <div class="card-pill">👟 Air Trainer Pro — $129</div>
+          </div>
+        </div>
+      </div>
+      <div class="floating-badge sale">
+        <span class="badge-icon">🏷️</span>
+        <div><div style="font-size:11px;color:#888;">Flash deal</div><div>40% off ends in 3:22</div></div>
+      </div>
+      <div class="floating-badge viewers">
+        <span class="badge-icon">🔥</span>
+        <div>+84 joined just now</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num">2.4M+</div><div class="stat-label">Active shoppers</div></div>
+  <div class="stat"><div class="stat-num">18K</div><div class="stat-label">Verified hosts</div></div>
+  <div class="stat"><div class="stat-num">340</div><div class="stat-label">Live right now</div></div>
+  <div class="stat"><div class="stat-num">$0</div><div class="stat-label">Commission to join</div></div>
+</div>
+
+
+<!-- TRUST BAR -->
+<div style="background:#1a0000;padding:14px 40px;display:flex;justify-content:center;gap:48px;flex-wrap:wrap;">
+  <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,220,220,0.85);">
+    <span style="font-size:16px;">🔒</span> Secure checkout
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,220,220,0.85);">
+    <span style="font-size:16px;">✅</span> Verified sellers only
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,220,220,0.85);">
+    <span style="font-size:16px;">↩️</span> Easy returns
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,220,220,0.85);">
+    <span style="font-size:16px;">⚡</span> Same-day dispatch on flash deals
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,220,220,0.85);">
+    <span style="font-size:16px;">🛡️</span> Buyer protection guarantee
+  </div>
+</div>
+<!-- LIVE NOW -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-title"><span class="live-dot"></span>Live now</div>
+    <a href="#" onclick="go('watch');return false;" class="see-all">See all →</a>
+  </div>
+  <div class="streams-grid">
+    <a href="#" onclick="go('watch');return false;" class="stream-card">
+      <div class="stream-thumb" style="background:linear-gradient(135deg,#1a1a2e,#0e1f18);">
+        <span>👟</span>
+        <div class="stream-overlay"></div>
+        <div class="stream-live-tag">LIVE</div>
+        <div class="stream-viewers-tag">👁 1.2K</div>
+        <div class="stream-host-tag">
+          <div class="host-dot" style="background:#C0000A;">CR</div>
+          <div class="host-label">Casey Rivera</div>
+        </div>
+      </div>
+      <div class="stream-info">
+        <div class="stream-info-title">Air Trainer Pro — Summer Drop</div>
+        <div class="stream-info-cat">Footwear · Flash deals</div>
+        <div style="font-size:11px;color:#E8000D;font-weight:600;margin-top:6px;">🔥 23 bought in last hour · 28 left</div>
+      </div>
+    </a>
+    <a href="#" onclick="go('watch');return false;" class="stream-card">
+      <div class="stream-thumb" style="background:linear-gradient(135deg,#1e1010,#2a1a0a);">
+        <span>💄</span>
+        <div class="stream-overlay"></div>
+        <div class="stream-live-tag">LIVE</div>
+        <div class="stream-viewers-tag">👁 890</div>
+        <div class="stream-host-tag">
+          <div class="host-dot" style="background:#a80000;">MR</div>
+          <div class="host-label">Maya R.</div>
+        </div>
+      </div>
+      <div class="stream-info">
+        <div class="stream-info-title">Glow Up Kit — Limited Edition</div>
+        <div class="stream-info-cat">Beauty · Skincare</div>
+        <div style="font-size:11px;color:#E8000D;font-weight:600;margin-top:6px;">🔥 14 bought in last hour</div>
+      </div>
+    </a>
+    <a href="#" onclick="go('watch');return false;" class="stream-card">
+      <div class="stream-thumb" style="background:linear-gradient(135deg,#0e1f18,#0a1a14);">
+        <span>🎸</span>
+        <div class="stream-overlay"></div>
+        <div class="stream-live-tag">LIVE</div>
+        <div class="stream-viewers-tag">👁 567</div>
+        <div class="stream-host-tag">
+          <div class="host-dot" style="background:#C0000A;">DL</div>
+          <div class="host-label">Dev L.</div>
+        </div>
+      </div>
+      <div class="stream-info">
+        <div class="stream-info-title">Vintage Fender Collection</div>
+        <div class="stream-info-cat">Music · Collectors</div>
+      </div>
+    </a>
+    <a href="#" onclick="go('watch');return false;" class="stream-card">
+      <div class="stream-thumb" style="background:linear-gradient(135deg,#1a120e,#2a1e18);">
+        <span>🏠</span>
+        <div class="stream-overlay"></div>
+        <div class="stream-live-tag">LIVE</div>
+        <div class="stream-viewers-tag">👁 430</div>
+        <div class="stream-host-tag">
+          <div class="host-dot" style="background:#8B0000;">SC</div>
+          <div class="host-label">Sofia C.</div>
+        </div>
+      </div>
+      <div class="stream-info">
+        <div class="stream-info-title">Boho Home Decor Haul</div>
+        <div class="stream-info-cat">Home & Living</div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section" style="padding-top:0;">
+  <div class="section-head">
+    <div class="section-title">Browse by category</div>
+    <a href="#" onclick="go('watch');return false;" class="see-all">All categories →</a>
+  </div>
+  <div class="categories-grid">
+    <a href="#" onclick="go('watch');return false;" class="cat-card">
+      <div class="cat-icon">👗</div>
+      <div class="cat-name">Fashion</div>
+      <div class="cat-count">142 live now</div>
+    </a>
+    <a href="#" onclick="go('watch');return false;" class="cat-card">
+      <div class="cat-icon">💄</div>
+      <div class="cat-name">Beauty</div>
+      <div class="cat-count">89 live now</div>
+    </a>
+    <a href="#" onclick="go('watch');return false;" class="cat-card">
+      <div class="cat-icon">🏠</div>
+      <div class="cat-name">Home</div>
+      <div class="cat-count">61 live now</div>
+    </a>
+    <a href="#" onclick="go('watch');return false;" class="cat-card">
+      <div class="cat-icon">📱</div>
+      <div class="cat-name">Tech</div>
+      <div class="cat-count">48 live now</div>
+    </a>
+  </div>
+</section>
+
+<!-- FEATURED HOST -->
+<div class="host-banner">
+  <div>
+    <div class="host-banner-label">Featured host</div>
+    <h2>Shop with Casey Rivera</h2>
+    <p>Sneakers, streetwear, and exclusive collabs. Casey goes live every Tuesday and Friday with drops you won't find anywhere else.</p>
+    <a href="#" onclick="go('watch');return false;" class="btn-green">Watch this stream →</a>
+  </div>
+  <div>
+    <div class="big-avatar" style="background:#C0000A; border-color:#a82020;">CR</div>
+  </div>
+</div>
+
+<!-- UPCOMING -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-title">Coming up next</div>
+    <a href="#" onclick="go('lightning');return false;" class="see-all">Full schedule →</a>
+  </div>
+  <div class="upcoming-list">
+    <div class="upcoming-row">
+      <div class="upcoming-time"><strong>2:00</strong>PM</div>
+      <div>
+        <div class="upcoming-info-title">Spring Sneaker Unboxing</div>
+        <div class="upcoming-info-host">with Casey Rivera · Footwear</div>
+      </div>
+      <div class="upcoming-tag">Notify me</div>
+    </div>
+    <div class="upcoming-row">
+      <div class="upcoming-time"><strong>3:30</strong>PM</div>
+      <div>
+        <div class="upcoming-info-title">Clean Skincare Routine</div>
+        <div class="upcoming-info-host">with Maya R. · Beauty</div>
+      </div>
+      <div class="upcoming-tag">Notify me</div>
+    </div>
+    <div class="upcoming-row">
+      <div class="upcoming-time"><strong>5:00</strong>PM</div>
+      <div>
+        <div class="upcoming-info-title">Acoustic Guitar Showcase</div>
+        <div class="upcoming-info-host">with Dev L. · Music</div>
+      </div>
+      <div class="upcoming-tag">Notify me</div>
+    </div>
+    <div class="upcoming-row">
+      <div class="upcoming-time"><strong>7:00</strong>PM</div>
+      <div>
+        <div class="upcoming-info-title">Minimalist Kitchen Haul</div>
+        <div class="upcoming-info-host">with Sofia C. · Home</div>
+      </div>
+      <div class="upcoming-tag">Notify me</div>
+    </div>
+  </div>
+</section>
+<!-- REFERRAL / GROWTH HOOK -->
+<div style="background:linear-gradient(135deg,#C0000A,#7a0006);margin:0 40px 64px;border-radius:16px;padding:40px 48px;display:flex;align-items:center;justify-content:space-between;gap:32px;max-width:1120px;margin-left:auto;margin-right:auto;">
+  <div>
+    <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,220,220,0.8);margin-bottom:8px;">Spread the word</div>
+    <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:#fff;letter-spacing:-0.5px;margin-bottom:8px;">Invite friends,<br>both get $10 off</div>
+    <div style="font-size:14px;color:rgba(255,220,220,0.8);font-weight:300;">Share your link. When they make their first purchase, you both get $10 store credit.</div>
+  </div>
+  <div style="flex-shrink:0;text-align:center;">
+    <button onclick="openAuth('signup')" style="padding:14px 32px;background:#fff;color:#E8000D;border:none;border-radius:99px;font-size:15px;font-weight:800;font-family:'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.2);">Get my referral link →</button>
+    <div style="font-size:11px;color:rgba(255,220,220,0.6);margin-top:8px;">No purchase needed to share</div>
+  </div>
+</div>
+<footer>
+  <span>© 2026 Lightshop.</span>
+  <div>
+    <a href="#" onclick="go('about');return false;">About</a>
+    <a href="#" onclick="go('careers');return false;">Careers</a>
+    <a href="#" onclick="go('privacy');return false;">Privacy</a>
+    <a href="#" onclick="go('terms');return false;">Terms</a>
+  </div>
+</footer></div>
+
+<div id="p-watch" class="pg" style="display:none;"><style>
+.wt-layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; height:calc(100vh - 100px); background:#000; overflow:hidden; }
+/* Player */
+.wt-player { position:relative; display:flex; align-items:center; justify-content:center; background:#050000; overflow:hidden; min-height:0; min-width:0; }
+.wt-player-bg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:140px; opacity:0.08; pointer-events:none; transition:all 0.4s; z-index:0; }
+.wt-live-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#050000; z-index:1; display:none; }
+.wt-camera-row { position:absolute; top:52px; right:20px; z-index:4; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; max-width:min(420px,90vw); }
+.wt-camera-btn { background:rgba(0,0,0,0.55); border:1px solid rgba(255,80,80,0.35); color:#fff; padding:7px 14px; border-radius:99px; font-size:11px; font-weight:700; font-family:'DM Sans',sans-serif; cursor:pointer; backdrop-filter:blur(6px); }
+.wt-camera-btn:hover { background:rgba(232,0,13,0.35); }
+.wt-camera-btn:disabled { opacity:0.45; cursor:not-allowed; }
+.wt-camera-err { position:absolute; bottom:130px; left:20px; right:20px; z-index:6; background:rgba(60,0,0,0.96); color:#ffcccc; padding:12px 14px; border-radius:10px; font-size:12px; line-height:1.45; display:none; border:1px solid rgba(255,100,100,0.35); box-shadow:0 4px 24px rgba(0,0,0,0.5); }
+.wt-player.wt-seller-live .wt-nav-btns { pointer-events:none; opacity:0.35; }
+.wt-host-hud { position:absolute; top:20px; left:20px; display:flex; align-items:center; gap:10px; z-index:2; }
+.wt-host-av { width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:15px; font-weight:800; color:#fff; border:2px solid rgba(255,255,255,0.35); flex-shrink:0; }
+.wt-host-info-name { font-family:'Syne',sans-serif; font-weight:700; font-size:15px; color:#fff; }
+.wt-host-info-viewers { font-size:12px; color:rgba(255,190,190,0.8); margin-top:1px; }
+.wt-live-badge { position:absolute; top:20px; right:20px; background:#E8000D; color:#fff; font-size:11px; font-weight:700; padding:4px 10px; border-radius:5px; letter-spacing:0.5px; animation:blink-live 1s step-end infinite; z-index:2; }
+.wt-product-bar { position:absolute; bottom:70px; left:20px; right:20px; background:rgba(0,0,0,0.85); border:1px solid rgba(255,80,80,0.25); border-radius:10px; padding:12px 14px; display:flex; align-items:center; gap:12px; z-index:2; }
+.wt-prod-emoji { font-size:28px; flex-shrink:0; }
+.wt-prod-name { font-size:14px; font-weight:600; color:#fff; }
+.wt-prod-price { font-size:19px; font-weight:800; color:#ff7070; font-family:'Syne',sans-serif; }
+.wt-buy-btn { background:#E8000D; color:#fff; border:none; padding:10px 18px; border-radius:8px; font-size:13px; font-weight:700; font-family:'DM Sans',sans-serif; cursor:pointer; flex-shrink:0; box-shadow:0 2px 12px rgba(232,0,13,.5); animation:btn-pulse 2s infinite; white-space:nowrap; }
+.wt-nav-btns { position:absolute; bottom:16px; left:0; right:0; display:flex; justify-content:center; gap:10px; z-index:2; }
+.wt-nav-btn { background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.18); color:#fff; padding:7px 20px; border-radius:99px; font-size:12px; font-family:'DM Sans',sans-serif; cursor:pointer; transition:background .15s; backdrop-filter:blur(6px); }
+.wt-nav-btn:hover { background:rgba(255,255,255,0.22); }
+
+/* Sidebar: live hosts only (no chat) */
+.wt-side-col { background:#080000; border-left:1px solid rgba(255,40,40,0.1); display:flex; flex-direction:column; min-height:0; }
+.wt-side-head { padding:12px 16px 10px; border-bottom:1px solid rgba(255,40,40,0.1); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.wt-side-title { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:#fff; }
+.wt-viewers-pill { font-size:11px; background:rgba(232,0,13,0.2); color:#ff8080; padding:2px 8px; border-radius:99px; }
+.wt-creators { flex:1; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#2a0000 transparent; }
+.wt-creators-head { padding:10px 16px 8px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; background:#080000; }
+.wt-creators-title { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:rgba(255,120,120,0.5); }
+.wt-cr-row { display:flex; align-items:center; gap:10px; padding:8px 14px; cursor:pointer; transition:background .12s; border-bottom:1px solid rgba(255,30,30,0.06); }
+.wt-cr-row:hover { background:rgba(255,255,255,0.04); }
+.wt-cr-row.active { background:rgba(232,0,13,0.1); border-left:3px solid #E8000D; }
+.wt-cr-av { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:12px; font-weight:800; color:#fff; flex-shrink:0; }
+.wt-cr-live-ring { box-shadow:0 0 0 2px #E8000D; }
+.wt-cr-name { font-size:13px; font-weight:600; color:rgba(255,255,255,0.85); }
+.wt-cr-meta { font-size:11px; color:rgba(255,120,120,0.55); margin-top:1px; display:flex; align-items:center; gap:4px; }
+.wt-cr-dot { width:5px; height:5px; border-radius:50%; background:#E8000D; animation:pulse 1.2s infinite; display:inline-block; }
+.wt-cr-viewers { font-size:10px; color:rgba(255,120,120,0.55); margin-left:auto; flex-shrink:0; cursor:pointer; }
+.wt-cr-follow { flex-shrink:0; font-size:10px; padding:4px 10px; border-radius:99px; border:1px solid rgba(255,120,120,0.45); background:rgba(255,255,255,0.08); color:#fff; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:700; margin-right:6px; }
+.wt-cr-follow:hover { background:rgba(255,255,255,0.14); }
+.wt-cr-follow.following { background:#E8000D; border-color:#E8000D; color:#fff; }
+</style>
+<nav>
+  <a href="#" class="logo" onclick="go('home');return false;">light<span>shop</span></a>
+  <div class="nav-links">
+    <a href="#" onclick="go('home');return false;">Home</a>
+    <span style="font-size:14px;font-weight:700;color:#E8000D;">🔴 Watch Live</span>
+  </div>
+  <div class="nav-actions">
+    <a href="#" class="btn-outline" onclick="go('following');return false;">⭐ Following</a>
+    <a href="#" class="btn-solid" onclick="go('sell');return false;">💰 Sell</a>
+  </div>
+</nav>
+<div class="wt-layout">
+  <!-- PLAYER -->
+  <div class="wt-player">
+    <div class="wt-player-bg" id="wt-bg">👟</div>
+    <video id="wt-live-video" class="wt-live-video" playsinline autoplay muted></video>
+    <div class="wt-camera-err" id="wt-camera-err" role="alert"></div>
+    <div class="wt-camera-row">
+      <button type="button" class="wt-camera-btn" id="wt-start-camera-btn" onclick="if(window.startSellerLiveCamera)window.startSellerLiveCamera()">📹 Enable camera</button>
+      <button type="button" class="wt-camera-btn" id="wt-camera-stop" style="display:none;" onclick="if(window.stopSellerLiveCamera)window.stopSellerLiveCamera()">⏹ Stop camera</button>
+    </div>
+    <div class="wt-host-hud">
+      <div class="wt-host-av" id="wt-av" style="background:#C0000A;">CR</div>
+      <div>
+        <div class="wt-host-info-name" id="wt-name">Casey Rivera</div>
+        <div class="wt-host-info-viewers" id="wt-viewers">👁 1,284 watching</div>
+      </div>
+    </div>
+    <div class="wt-live-badge">● LIVE</div>
+    <div class="wt-product-bar">
+      <div class="wt-prod-emoji" id="wt-emoji">👟</div>
+      <div style="flex:1;min-width:0;">
+        <div class="wt-prod-name" id="wt-prod">Air Trainer Pro</div>
+        <div class="wt-prod-price" id="wt-price">$129</div>
+      </div>
+      <button type="button" class="wt-buy-btn" onclick="window.wtBuy()">Buy now</button>
+    </div>
+    <div class="wt-nav-btns">
+      <button class="wt-nav-btn" onclick="wtSwitch(-1)">← Prev</button>
+      <button class="wt-nav-btn" onclick="wtSwitch(1)">Next →</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: live hosts -->
+  <div class="wt-side-col">
+    <div class="wt-side-head">
+      <span class="wt-side-title">Watching</span>
+      <span class="wt-viewers-pill" id="wt-pill">1,284 live</span>
+    </div>
+    <div class="wt-creators">
+      <div class="wt-creators-head">
+        <span class="wt-creators-title"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#E8000D;margin-right:5px;animation:pulse 1.2s infinite;"></span>Live now</span>
+        <span style="font-size:10px;color:rgba(255,120,120,0.4);">tap to switch</span>
+      </div>
+      <div id="wt-cr-list"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+if (window.__wtWatchBooted) return;
+window.__wtWatchBooted = true;
+
+var wtStreams = [
+  {id:'cr',bg:'👟',av:'CR',color:'#C0000A',name:'Casey Rivera',handle:'@caseystyle',viewers:1284,prod:'Air Trainer Pro',emoji:'👟',price:'$129',cat:'Footwear',streamTitle:'Summer Drop'},
+  {id:'mr',bg:'💄',av:'MR',color:'#a80000',name:'Maya R.',handle:'@mayaglows',viewers:890,prod:'Glow Up Kit',emoji:'💄',price:'$69',cat:'Beauty',streamTitle:'Limited Edition'},
+  {id:'dl',bg:'🎸',av:'DL',color:'#7a0006',name:'Dev L.',handle:'@devplays',viewers:567,prod:'Vintage Fender',emoji:'🎸',price:'$420',cat:'Music',streamTitle:'Collector Drop'},
+  {id:'sc',bg:'🏠',av:'SC',color:'#8B0000',name:'Sofia C.',handle:'@sofiacozy',viewers:430,prod:'Linen Throw Bundle',emoji:'🏠',price:'$52',cat:'Home',streamTitle:'Boho Haul'},
+  {id:'ak',bg:'📱',av:'AK',color:'#900007',name:'Alex K.',handle:'@alextech',viewers:388,prod:'MagSafe Stand Pro',emoji:'📱',price:'$29',cat:'Tech',streamTitle:'Gadget Review'},
+  {id:'tg',bg:'🍕',av:'TG',color:'#b50009',name:'Tara G.',handle:'@taragourmet',viewers:210,prod:'Artisan Kitchen Set',emoji:'🍕',price:'$45',cat:'Food',streamTitle:'Kitchen Drop'},
+];
+var wtIdx = 0;
+window.wtIdx = 0;
+function wtRenderCreators() {
+  var list = document.getElementById('wt-cr-list');
+  if (!list) return;
+  list.innerHTML = wtStreams.map(function(s, i) {
+    return '<div class="wt-cr-row' + (i===wtIdx?' active':'') + '">' +
+      '<div style="flex:1;display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;" onclick="wtLoadIdx('+i+')">' +
+      '<div class="wt-cr-av wt-cr-live-ring" style="background:'+s.color+'">'+s.av+'</div>' +
+      '<div style="flex:1;min-width:0;">' +
+        '<div class="wt-cr-name">'+s.name+'</div>' +
+        '<div class="wt-cr-meta"><span class="wt-cr-dot"></span>'+s.cat+' · '+s.streamTitle+'</div>' +
+      '</div></div>' +
+      '<button type="button" class="follow-btn wt-cr-follow" data-follow-id="'+s.id+'" onclick="event.stopPropagation();toggleFollow(\''+s.id+'\',this)">Follow</button>' +
+      '<div class="wt-cr-viewers" onclick="wtLoadIdx('+i+')">👁 '+s.viewers.toLocaleString()+'</div>' +
+    '</div>';
+  }).join('');
+  if (window.syncFollowButtons) window.syncFollowButtons();
+}
+
+function wtLoadIdx(i) {
+  var s = wtStreams[i];
+  if (!s) return;
+  if (window.__dropliveSellerLive && typeof i === 'number' && i !== wtIdx) {
+    if (typeof window.stopSellerLiveCamera === 'function') window.stopSellerLiveCamera(true);
+  }
+  wtIdx = i;
+  window.wtIdx = i;
+  var bg = document.getElementById('wt-bg');
+  var av = document.getElementById('wt-av');
+  if (bg) bg.textContent = s.bg;
+  if (av) {
+    av.textContent = s.av;
+    av.style.background = s.color;
+  }
+  var n;
+  if ((n = document.getElementById('wt-name'))) n.textContent = s.name;
+  if ((n = document.getElementById('wt-viewers'))) n.textContent = '👁 '+s.viewers.toLocaleString()+' watching';
+  if ((n = document.getElementById('wt-pill'))) n.textContent = s.viewers.toLocaleString()+' live';
+  if ((n = document.getElementById('wt-prod'))) n.textContent = s.prod;
+  if ((n = document.getElementById('wt-emoji'))) n.textContent = s.emoji;
+  if ((n = document.getElementById('wt-price'))) n.textContent = s.price;
+  wtRenderCreators();
+  if (window.__dropliveCameraOn) {
+    var wbg = document.getElementById('wt-bg');
+    if (wbg) wbg.style.display = 'none';
+  }
+}
+
+function wtSwitch(dir) {
+  wtLoadIdx((wtIdx + dir + wtStreams.length) % wtStreams.length);
+}
+
+function wtBuy() {
+  var s = wtStreams[wtIdx];
+  if (!s) return;
+  if (typeof window.openCheckout !== 'function') {
+    alert('Checkout is still loading. Wait a moment and try again.');
+    return;
+  }
+  var priceNum = parseFloat(String(s.price).replace(/[^0-9.]/g,'')) || 0;
+  window.openCheckout({
+    source: 'watch',
+    item: s.prod,
+    priceLabel: s.price,
+    priceNum: priceNum,
+    host: s.name,
+    emoji: s.emoji,
+    afterCommit: function () {},
+    onSuccessUI: function () {
+      var btn = document.querySelector('#p-watch .wt-buy-btn');
+      if (btn) {
+        btn.textContent = '✅ Ordered!'; btn.style.background='#1a7a00'; btn.style.animation='none';
+        setTimeout(function(){ btn.textContent='Buy now'; btn.style.background=''; btn.style.animation=''; }, 2200);
+      }
+    }
+  });
+}
+
+wtLoadIdx(0);
+
+var wtTickId = null;
+function wtStartViewerTicks() {
+  if (wtTickId != null) return;
+  wtTickId = setInterval(function(){
+    wtStreams.forEach(function(s){ s.viewers += Math.floor(Math.random()*7)-2; s.viewers = Math.max(50, s.viewers); });
+    if (window.__dropliveCameraOn) {
+      wtRenderCreators();
+      return;
+    }
+    var s2 = wtStreams[wtIdx];
+    if (!s2) return;
+    var vw = document.getElementById('wt-viewers');
+    var pill = document.getElementById('wt-pill');
+    if (vw) vw.textContent = '👁 '+s2.viewers.toLocaleString()+' watching';
+    if (pill) pill.textContent = s2.viewers.toLocaleString()+' live';
+    wtRenderCreators();
+  }, 3000);
+}
+function wtStopViewerTicks() {
+  if (wtTickId != null) {
+    clearInterval(wtTickId);
+    wtTickId = null;
+  }
+}
+window.__wtResumePageTimers = wtStartViewerTicks;
+window.__wtStopPageTimers = wtStopViewerTicks;
+
+window.wtBuy = wtBuy;
+window.wtSwitch = wtSwitch;
+window.wtLoadIdx = wtLoadIdx;
+})();
+</script>
+
+<footer style="background:#060000;border-top:1px solid rgba(255,40,40,0.1);padding:16px 40px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:rgba(255,150,150,0.35);">
+  <span>2026 Lightshop.</span>
+  <div style="display:flex;gap:16px;">
+    <a href="#" onclick="go('about');return false;" style="color:rgba(255,150,150,0.35);text-decoration:none;">About</a>
+    <a href="#" onclick="go('privacy');return false;" style="color:rgba(255,150,150,0.35);text-decoration:none;">Privacy</a>
+    <a href="#" onclick="go('terms');return false;" style="color:rgba(255,150,150,0.35);text-decoration:none;">Terms</a>
+  </div>
+</footer>
+</div>
+<div id="p-lightning" class="pg" style="display:none;"><style>
+/* ── LIGHTNING ROUND ─────────────────────────────────── */
+.lr-wrap { background:#060000; min-height:calc(100vh - 40px); display:flex; flex-direction:column; }
+/* Header strip */
+.lr-topbar { background:linear-gradient(90deg,#8B0000,#C0000A,#8B0000); padding:12px 32px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,60,60,0.2); }
+.lr-logo-text { font-family:'Syne',sans-serif; font-size:18px; font-weight:800; color:#fff; letter-spacing:-0.3px; display:flex; align-items:center; gap:8px; }
+.lr-logo-bolt { font-size:20px; animation:lr-bolt 0.8s ease-in-out infinite alternate; }
+@keyframes lr-bolt { from{transform:scale(1) rotate(-5deg);} to{transform:scale(1.15) rotate(5deg);} }
+.lr-global-timer { display:flex; align-items:center; gap:16px; }
+.lr-timer-seg { text-align:center; }
+.lr-timer-num { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; color:#fff; line-height:1; }
+.lr-timer-lbl { font-size:9px; text-transform:uppercase; letter-spacing:0.08em; color:rgba(255,180,180,0.5); }
+.lr-colon { font-family:'Syne',sans-serif; font-size:20px; color:rgba(255,255,255,0.3); margin-bottom:4px; }
+.lr-live-count { background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15); border-radius:99px; padding:5px 14px; font-size:12px; color:#fff; font-weight:600; display:flex; align-items:center; gap:7px; }
+.lr-live-dot { width:7px; height:7px; border-radius:50%; background:#E8000D; animation:pulse 1s infinite; }
+
+/* Explanation bar */
+.lr-how { background:rgba(255,255,255,0.04); border-bottom:1px solid rgba(255,40,40,0.1); padding:10px 32px; display:flex; align-items:center; gap:32px; overflow-x:auto; }
+.lr-how-step { display:flex; align-items:center; gap:8px; white-space:nowrap; }
+.lr-how-num { width:20px; height:20px; border-radius:50%; background:#E8000D; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#fff; flex-shrink:0; }
+.lr-how-text { font-size:12px; color:rgba(255,180,180,0.7); }
+.lr-how-sep { width:24px; height:1px; background:rgba(255,60,60,0.2); flex-shrink:0; }
+
+/* Main grid: featured + queue */
+.lr-body { display:grid; grid-template-columns:1fr 340px; flex:1; overflow:hidden; }
+
+/* FEATURED SELLER STAGE */
+.lr-stage { display:flex; flex-direction:column; border-right:1px solid rgba(255,40,40,0.1); overflow-y:auto; }
+.lr-featured-header { padding:20px 28px 0; display:flex; align-items:center; gap:10px; }
+.lr-on-air { font-size:10px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#E8000D; background:rgba(232,0,13,0.12); padding:3px 10px; border-radius:3px; animation:blink-live 1s step-end infinite; }
+.lr-on-deck { font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,180,180,0.5); }
+
+.lr-seller-card { margin:16px 28px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,60,60,0.2); border-radius:14px; overflow:hidden; }
+.lr-seller-top { display:flex; align-items:center; gap:14px; padding:18px 20px 14px; }
+.lr-seller-av { width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:18px; font-weight:800; color:#fff; flex-shrink:0; border:2px solid rgba(255,255,255,0.2); }
+.lr-seller-name { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:#fff; letter-spacing:-0.5px; }
+.lr-seller-handle { font-size:12px; color:rgba(255,150,150,0.6); margin-top:2px; }
+.lr-seller-cat { font-size:11px; color:rgba(255,150,150,0.5); margin-top:4px; }
+.lr-seller-claim { font-size:13px; color:rgba(255,200,200,0.8); padding:0 20px 16px; font-style:italic; line-height:1.5; }
+
+/* Product in the round */
+.lr-product-strip { border-top:1px solid rgba(255,40,40,0.12); padding:16px 20px; display:flex; align-items:center; gap:14px; background:rgba(0,0,0,0.3); }
+.lr-prod-emoji { font-size:36px; flex-shrink:0; }
+.lr-prod-info { flex:1; min-width:0; }
+.lr-prod-name { font-family:'Syne',sans-serif; font-size:18px; font-weight:800; color:#fff; letter-spacing:-0.3px; }
+.lr-prod-desc { font-size:12px; color:rgba(255,180,180,0.6); margin-top:3px; line-height:1.4; }
+.lr-price-block { text-align:right; flex-shrink:0; }
+.lr-flash-price { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:#ff6666; line-height:1; }
+.lr-retail-price { font-size:13px; color:rgba(255,150,150,0.4); text-decoration:line-through; }
+.lr-pct-off { font-size:11px; font-weight:800; background:#E8000D; color:#fff; padding:2px 7px; border-radius:3px; margin-top:4px; display:inline-block; }
+
+/* Round timer bar */
+.lr-round-bar-wrap { margin:0 28px; }
+.lr-round-label { display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px; }
+.lr-round-label-left { font-weight:700; color:#ff8080; text-transform:uppercase; letter-spacing:0.06em; font-size:10px; }
+.lr-round-label-right { color:rgba(255,150,150,0.5); font-size:10px; }
+.lr-round-bar-bg { background:rgba(255,255,255,0.06); border-radius:99px; height:6px; overflow:hidden; }
+.lr-round-bar { height:6px; border-radius:99px; background:linear-gradient(90deg,#E8000D,#ff4444); transition:width 0.5s linear; }
+
+/* Stock / social proof */
+.lr-proof-row { display:flex; align-items:center; gap:16px; padding:12px 28px; }
+.lr-buyers { display:flex; gap:0; }
+.lr-buyer-av { width:24px; height:24px; border-radius:50%; background:#FFD6D6; border:2px solid #060000; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:800; color:#E8000D; margin-left:-6px; }
+.lr-buyer-av:first-child { margin-left:0; }
+.lr-proof-text { font-size:12px; color:rgba(255,180,180,0.6); }
+.lr-proof-text strong { color:#ff8080; }
+.lr-stock-pill { margin-left:auto; font-size:11px; font-weight:700; color:#E8000D; background:rgba(232,0,13,0.15); padding:3px 10px; border-radius:99px; white-space:nowrap; }
+
+/* CTA buttons */
+.lr-cta-row { display:flex; gap:12px; padding:16px 28px 24px; }
+.lr-buy-btn { flex:1; padding:16px; background:#E8000D; color:#fff; border:none; border-radius:10px; font-size:17px; font-weight:800; font-family:'DM Sans',sans-serif; cursor:pointer; box-shadow:0 4px 20px rgba(232,0,13,.5); animation:btn-pulse 2s infinite; }
+.lr-buy-btn:hover { background:#b50009; }
+.lr-watch-btn { padding:16px 20px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,60,60,0.25); border-radius:10px; color:rgba(255,180,180,0.8); font-size:13px; font-weight:700; font-family:'DM Sans',sans-serif; cursor:pointer; white-space:nowrap; }
+.lr-watch-btn:hover { background:rgba(255,255,255,0.1); }
+
+/* QUEUE PANEL */
+.lr-queue { background:#040000; display:flex; flex-direction:column; overflow:hidden; }
+.lr-queue-head { padding:16px 18px 12px; border-bottom:1px solid rgba(255,40,40,0.1); }
+.lr-queue-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:800; color:#fff; margin-bottom:2px; }
+.lr-queue-sub { font-size:11px; color:rgba(255,120,120,0.45); }
+.lr-queue-list { flex:1; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#1a0000 transparent; }
+
+.lr-q-item { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid rgba(255,30,30,0.07); cursor:pointer; transition:background .12s; position:relative; }
+.lr-q-item:hover { background:rgba(255,255,255,0.03); }
+.lr-q-item.lr-active { background:rgba(232,0,13,0.08); border-left:3px solid #E8000D; }
+.lr-q-item.lr-next { background:rgba(232,0,13,0.04); }
+.lr-q-pos { font-family:'Syne',sans-serif; font-size:13px; font-weight:800; color:rgba(255,100,100,0.3); width:18px; flex-shrink:0; text-align:center; }
+.lr-q-pos.lr-live-pos { color:#E8000D; animation:pulse 1.2s infinite; }
+.lr-q-av { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:13px; font-weight:800; color:#fff; flex-shrink:0; }
+.lr-q-info { flex:1; min-width:0; }
+.lr-q-name { font-size:13px; font-weight:700; color:rgba(255,255,255,0.85); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lr-q-product { font-size:11px; color:rgba(255,120,120,0.5); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lr-q-right { text-align:right; flex-shrink:0; }
+.lr-q-price { font-size:13px; font-weight:800; color:#ff7070; font-family:'Syne',sans-serif; }
+.lr-q-time { font-size:10px; color:rgba(255,100,100,0.4); margin-top:2px; }
+.lr-q-badge { position:absolute; top:10px; right:14px; font-size:9px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; padding:2px 7px; border-radius:3px; }
+.lr-q-badge.live { background:#E8000D; color:#fff; }
+.lr-q-badge.next { background:rgba(255,149,0,0.2); color:#ff9900; border:1px solid rgba(255,149,0,0.3); }
+.lr-q-badge.queued { background:rgba(255,255,255,0.06); color:rgba(255,150,150,0.4); }
+
+/* Sell CTA in queue */
+.lr-sell-cta { margin:14px 16px; border:1px dashed rgba(255,60,60,0.3); border-radius:10px; padding:14px 16px; text-align:center; cursor:pointer; transition:background .15s; }
+.lr-sell-cta:hover { background:rgba(232,0,13,0.06); }
+.lr-sell-cta-title { font-size:13px; font-weight:700; color:rgba(255,180,180,0.7); margin-bottom:4px; }
+.lr-sell-cta-sub { font-size:11px; color:rgba(255,120,120,0.4); margin-bottom:10px; }
+.lr-sell-cta-btn { display:inline-block; padding:7px 18px; background:#E8000D; color:#fff; border-radius:6px; font-size:12px; font-weight:800; font-family:'DM Sans',sans-serif; cursor:pointer; }
+
+/* Pulse for bought notification */
+@keyframes lr-bought { 0%{opacity:0;transform:translateY(-6px)} 15%{opacity:1;transform:translateY(0)} 85%{opacity:1} 100%{opacity:0} }
+.lr-bought-notif { position:fixed; top:80px; left:50%; transform:translateX(-50%); background:#1a2a00; border:1px solid rgba(80,200,0,0.4); color:#90ff60; padding:8px 18px; border-radius:8px; font-size:13px; font-weight:700; z-index:9990; animation:lr-bought 2.5s ease both; pointer-events:none; white-space:nowrap; }
+</style>
+<nav>
+  <a href="#" class="logo" onclick="go('home');return false;">light<span>shop</span></a>
+  <div class="nav-links">
+    <a href="#" onclick="go('home');return false;">Home</a>
+    <span style="font-size:14px;font-weight:700;color:#E8000D;display:flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:#E8000D;animation:pulse 1s infinite;display:inline-block;"></span>⚡ Lightning Round</span>
+  </div>
+  <div class="nav-actions">
+    <a href="#" class="btn-solid" onclick="go('sell');return false;" style="background:#E8000D;">💰 Sell</a>
+  </div>
+</nav>
+<div class="lr-wrap">
+
+  <!-- TOP BAR -->
+  <div class="lr-topbar">
+    <div class="lr-logo-text">
+      <span class="lr-logo-bolt">⚡</span>
+      Lightning Round
+    </div>
+    <div class="lr-global-timer">
+      <div class="lr-timer-seg"><div class="lr-timer-num" id="lr-h">00</div><div class="lr-timer-lbl">hrs</div></div>
+      <div class="lr-colon">:</div>
+      <div class="lr-timer-seg"><div class="lr-timer-num" id="lr-m">00</div><div class="lr-timer-lbl">min</div></div>
+      <div class="lr-colon">:</div>
+      <div class="lr-timer-seg"><div class="lr-timer-num" id="lr-s">00</div><div class="lr-timer-lbl">sec</div></div>
+    </div>
+    <div class="lr-live-count"><span class="lr-live-dot"></span><span id="lr-watching">4,820 watching</span></div>
+  </div>
+
+  <div id="lr-pool-note" style="display:none;background:rgba(232,0,13,0.14);border-bottom:1px solid rgba(255,60,60,0.22);padding:11px 28px;font-size:12px;color:rgba(255,210,210,0.92);text-align:center;line-height:1.45;"></div>
+
+  <!-- HOW IT WORKS -->
+  <div class="lr-how">
+    <div class="lr-how-step"><div class="lr-how-num">1</div><div class="lr-how-text">Creators <strong style="color:#ff9090;">apply</strong> on Sell; <strong style="color:#ff9090;">tonight’s order is a random draw</strong> from the pool — then each gets <strong style="color:#ff9090;">3 minutes</strong> on air</div></div>
+    <div class="lr-how-sep"></div>
+    <div class="lr-how-step"><div class="lr-how-num">2</div><div class="lr-how-text">Flash price — steepest discount they're willing to offer</div></div>
+    <div class="lr-how-sep"></div>
+    <div class="lr-how-step"><div class="lr-how-num">3</div><div class="lr-how-text">Clock hits zero → <strong style="color:#ff9090;">deal closes, next seller goes live</strong></div></div>
+    <div class="lr-how-sep"></div>
+    <div class="lr-how-step"><div class="lr-how-num">4</div><div class="lr-how-text">Miss it and it's gone. No reruns.</div></div>
+  </div>
+
+  <!-- MAIN BODY -->
+  <div class="lr-body">
+
+    <!-- LEFT: FEATURED SELLER STAGE -->
+    <div class="lr-stage">
+      <div class="lr-featured-header">
+        <span class="lr-on-air" id="lr-on-air-badge">● ON AIR</span>
+        <span id="lr-round-counter" style="font-size:12px;color:rgba(255,150,150,0.5);">Round 1 of 12</span>
+      </div>
+
+      <div class="lr-seller-card" id="lr-seller-card">
+        <div class="lr-seller-top">
+          <div class="lr-seller-av" id="lr-av" style="background:#C0000A;">CR</div>
+          <div>
+            <div class="lr-seller-name" id="lr-name">Casey Rivera</div>
+            <div class="lr-seller-handle" id="lr-handle">@caseystyle</div>
+            <div class="lr-seller-cat" id="lr-cat">👟 Footwear · 84K followers</div>
+          </div>
+        </div>
+        <div class="lr-seller-claim" id="lr-claim">"These are the cleanest sneakers I've dropped all year — one run, one price, never again."</div>
+
+        <div class="lr-product-strip">
+          <div class="lr-prod-emoji" id="lr-emoji">👟</div>
+          <div class="lr-prod-info">
+            <div class="lr-prod-name" id="lr-prod">Air Trainer Pro</div>
+            <div class="lr-prod-desc" id="lr-desc">Limited collab. Ultra-grip sole, full-grain leather. Ships 48 hrs.</div>
+          </div>
+          <div class="lr-price-block">
+            <div class="lr-flash-price" id="lr-price">$77</div>
+            <div class="lr-retail-price" id="lr-retail">$129</div>
+            <div class="lr-pct-off" id="lr-pct">40% OFF</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Round countdown bar -->
+      <div class="lr-round-bar-wrap">
+        <div class="lr-round-label">
+          <span class="lr-round-label-left">⚡ Round closes in</span>
+          <span class="lr-round-label-right" id="lr-bar-label">3:00</span>
+        </div>
+        <div class="lr-round-bar-bg"><div class="lr-round-bar" id="lr-bar" style="width:100%;"></div></div>
+      </div>
+
+      <!-- Social proof -->
+      <div class="lr-proof-row">
+        <div class="lr-buyers">
+          <div class="lr-buyer-av">AX</div>
+          <div class="lr-buyer-av">SR</div>
+          <div class="lr-buyer-av">MK</div>
+          <div class="lr-buyer-av">+</div>
+        </div>
+        <div class="lr-proof-text"><strong id="lr-buyers">14 people</strong> bought this round</div>
+        <div class="lr-stock-pill" id="lr-stock">28 left</div>
+      </div>
+
+      <!-- CTAs -->
+      <div class="lr-cta-row">
+        <button type="button" class="lr-buy-btn" id="lr-buy-btn" onclick="window.lrBuy()">⚡ Buy now — $77</button>
+        <button class="lr-watch-btn" onclick="go('watch')">Watch stream →</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: FLASH DEALS -->
+    <div class="lr-queue">
+      <div class="lr-queue-head">
+        <div class="lr-queue-title">⚡ Flash deals</div>
+        <div class="lr-queue-sub" id="lr-queue-sub">—</div>
+      </div>
+      <div class="lr-queue-list" id="lr-queue-list"></div>
+      <div class="lr-sell-cta" onclick="go('sell')">
+        <div class="lr-sell-cta-title">List &amp; go live</div>
+        <div class="lr-sell-cta-sub">Same account as shopping — open Sell to add products and see how to start on Watch.</div>
+        <div class="lr-sell-cta-btn">Open Sell →</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<footer>
+  <span>© 2026 Lightshop.</span>
+  <div>
+    <a href="#" onclick="go('about');return false;">About</a>
+    <a href="#" onclick="go('privacy');return false;">Privacy</a>
+    <a href="#" onclick="go('terms');return false;">Terms</a>
+  </div>
+</footer>
+<script>
+(function () {
+if (window.__dropliveLightningBooted) return;
+window.__dropliveLightningBooted = true;
+
+/* Eligible creator pool — each show, running order is shuffled (random draw). */
+var LR_APPLICANT_POOL = [
+  {av:'CR',color:'#C0000A',name:'Casey Rivera',handle:'@caseystyle',cat:'👟 Footwear · 84K followers',
+   claim:'"These are the cleanest sneakers I've dropped all year — one run, one price, never again."',
+   emoji:'👟',prod:'Air Trainer Pro',desc:'Limited collab. Ultra-grip sole, full-grain leather. Ships 48 hrs.',
+   price:77,retail:129,pct:'40% OFF',stock:28,buyers:14},
+  {av:'MR',color:'#a80000',name:'Maya R.',handle:'@mayaglows',cat:'💄 Beauty · 62K followers',
+   claim:'"My editor kit — everything I used this season. I'm offering it at cost just to get it in your hands."',
+   emoji:'💄',prod:'Glow Up Kit',desc:'12-piece skincare & makeup. Editor-approved. Limited run only.',
+   price:45,retail:69,pct:'35% OFF',stock:40,buyers:9},
+  {av:'DL',color:'#7a0006',name:'Dev L.',handle:'@devplays',cat:'🎸 Music · 38K followers',
+   claim:'"I found this at an estate sale. It's real, it's rare, and it has to go to someone who gets it."',
+   emoji:'🎸',prod:"'78 Fender Telecaster",desc:'Authenticated vintage. Hardcase included. One of a kind — literally.',
+   price:280,retail:420,pct:'33% OFF',stock:1,buyers:3},
+  {av:'SC',color:'#8B0000',name:'Sofia C.',handle:'@sofiacozy',cat:'🏠 Home · 51K followers',
+   claim:'"I over-ordered these for my studio shoot. My loss, your gain — straight up."',
+   emoji:'🏠',prod:'Linen Throw Bundle (×3)',desc:'Belgian linen, stone-washed. Three throws for the price of one.',
+   price:52,retail:90,pct:'42% OFF',stock:15,buyers:7},
+  {av:'AK',color:'#900007',name:'Alex K.',handle:'@alextech',cat:'📱 Tech · 29K followers',
+   claim:'"Review unit I'm not keeping. Best stand I've tested. You'd pay double at retail."',
+   emoji:'📱',prod:'MagSafe Stand Pro',desc:'360° aluminium. Fits all MagSafe iPhones. Tested, unopened extra.',
+   price:29,retail:59,pct:'51% OFF',stock:12,buyers:22},
+  {av:'RM',color:'#6a0000',name:'Ryan M.',handle:'@ryanlifts',cat:'💪 Fitness · 22K followers',
+   claim:'"End of season clearance. Everything in this kit I personally use. Going at 40% off tonight only."',
+   emoji:'💪',prod:'Home Gym Starter Kit',desc:'Resistance bands, adj. dumbbells, yoga mat. Ships same day.',
+   price:89,retail:149,pct:'40% OFF',stock:22,buyers:11},
+  {av:'LL',color:'#900007',name:'Lena L.',handle:'@lenapaints',cat:'🎨 Art · 22K followers',
+   claim:'"Studio proof — one print run, never reprinted. If you want it on your wall, this is the night."',
+   emoji:'🖼️',prod:'Limited Linocut — Midnight Bloom',desc:'Signed, numbered /100. Archival ink on cotton rag.',
+   price:68,retail:120,pct:'43% OFF',stock:18,buyers:6},
+  {av:'ZP',color:'#b01030',name:'Zoë P.',handle:'@zoewell',cat:'🧘 Wellness · 41K followers',
+   claim:'"My subscription box leftovers — same formulas, insane price. When they’re gone, they’re gone."',
+   emoji:'🧴',prod:'Calm Ritual Set (×4)',desc:'Bath soak, serum, balm, sleep mist. Clean ingredients only.',
+   price:34,retail:72,pct:'53% OFF',stock:35,buyers:19},
+  {av:'OH',color:'#4a2c7a',name:'Omar H.',handle:'@omarreads',cat:'📚 Books · 18K followers',
+   claim:'"First-edition club pick — I bought two by mistake. Yours for less than I paid."',
+   emoji:'📚',prod:'Signed Debut — North of Here',desc:'Hardcover, author plate, minor shelf wear only.',
+   price:22,retail:38,pct:'42% OFF',stock:9,buyers:4},
+  {av:'RP',color:'#c45c1a',name:'Riley P.',handle:'@rileypets',cat:'🐕 Pets · 55K followers',
+   claim:'"Boutique brand sent samples — my dog is picky. Your pet wins tonight."',
+   emoji:'🦴',prod:'Organic Treat Vault + Toy',desc:'Grain-free bites, durable chew, travel tin included.',
+   price:39,retail:64,pct:'39% OFF',stock:26,buyers:13},
+  {av:'JK',color:'#1a6b5c',name:'Jin K.',handle:'@jinkitchen',cat:'🍳 Kitchen · 33K followers',
+   claim:'"Chef’s knife I used on stream for a year — still scary sharp. Upgrading, so you win."',
+   emoji:'🔪',prod:'Carbon Steel Chef Knife 8"',desc:'Hand-finished, saya included. Honing guide PDF.',
+   price:95,retail:165,pct:'42% OFF',stock:7,buyers:5},
+  {av:'EV',color:'#8b4513',name:'Elena V.',handle:'@elenaglows',cat:'🕯️ Home · 27K followers',
+   claim:'"Holiday batch overpour — same wax, same scent, wrong label run. Smells incredible."',
+   emoji:'🕯️',prod:'Candle Trio — Ember & Fig',desc:'Three 8oz soy candles. 45+ hr burn each.',
+   price:41,retail:78,pct:'47% OFF',stock:31,buyers:10},
+  {av:'TB',color:'#2d4a6f',name:'Theo B.',handle:'@theotabletop',cat:'🎲 Games · 16K followers',
+   claim:'"Kickstarter extras — I don’t need three copies. You get the deluxe components."',
+   emoji:'🎲',prod:'RPG Starter Chest Deluxe',desc:'Dice tower, mats, metal dice, DM screen. All new in box.',
+   price:59,retail:99,pct:'40% OFF',stock:14,buyers:8},
+];
+
+function lrShuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function lrTonightLineup() {
+  return lrShuffle(LR_APPLICANT_POOL.map(function (s) { return Object.assign({}, s); }));
+}
+
+var lrSellers = lrTonightLineup();
+
+var lrCurrent = 0;
+var lrRoundSec = 180; // 3 min rounds
+var lrInterval = null;
+var lrGlobalTimerId = null;
+var lrWatchingId = null;
+var lrBoughtCount = 0;
+var lrWatching = 4820;
+
+function lrRenderQueue() {
+  var list = document.getElementById('lr-queue-list');
+  if (!list) return;
+  var sub = document.getElementById('lr-queue-sub');
+  if (sub) sub.textContent = 'Tonight’s ' + lrSellers.length + '-creator order was randomly drawn from applicants — tap a row to jump ahead (can’t go back)';
+  list.innerHTML = lrSellers.map(function(s, i) {
+    var isDone = i < lrCurrent;
+    var isLive = i === lrCurrent;
+    var isNext = i === lrCurrent + 1;
+    var denom = Math.max(1, s.stock + s.buyers);
+    var stockPct = Math.min(99, Math.round((1 - s.stock / denom) * 100));
+
+    return '<div class="lr-q-item' + (isLive?' lr-active':'') + (isNext?' lr-next':'') + '" onclick="lrJumpTo('+i+')" style="'+(isDone?'opacity:0.35;pointer-events:none;':'')+(isLive?'border-left:3px solid #E8000D;':'')+ '">' +
+      // Emoji + seller
+      '<div style="position:relative;flex-shrink:0;">' +
+        '<div class="lr-q-av" style="background:'+s.color+'">'+s.av+'</div>' +
+        (isLive ? '<div style="position:absolute;bottom:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#E8000D;border:2px solid #040000;animation:pulse 1s infinite;"></div>' : '') +
+      '</div>' +
+      '<div class="lr-q-info">' +
+        '<div style="display:flex;align-items:center;gap:6px;">' +
+          '<span class="lr-q-name">'+s.emoji+' '+s.prod+'</span>' +
+          (isDone ? '<span style="font-size:9px;color:rgba(255,100,100,0.4);font-weight:700;">ENDED</span>' :
+           isLive ? '<span style="font-size:9px;background:#E8000D;color:#fff;padding:1px 6px;border-radius:3px;font-weight:800;animation:blink-live 1s step-end infinite;">LIVE</span>' :
+           isNext ? '<span style="font-size:9px;background:rgba(255,149,0,0.2);color:#ff9900;border:1px solid rgba(255,149,0,0.3);padding:1px 6px;border-radius:3px;font-weight:700;">NEXT</span>' : '') +
+        '</div>' +
+        '<div class="lr-q-product">by '+s.name+'</div>' +
+        // Stock bar
+        (!isDone ? '<div style="margin-top:5px;height:3px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;">' +
+          '<div style="width:'+stockPct+'%;height:3px;background:'+(isLive?'#E8000D':'rgba(255,100,100,0.3)')+';border-radius:99px;"></div>' +
+        '</div>' : '') +
+      '</div>' +
+      '<div class="lr-q-right">' +
+        '<div class="lr-q-price" style="'+(isDone?'text-decoration:line-through;opacity:.4':'')+'">$'+s.price+'</div>' +
+        '<div style="font-size:10px;color:rgba(255,120,120,0.5);text-align:right;">' + (isDone?'sold':'was $'+s.retail) + '</div>' +
+        '<div style="font-size:10px;font-weight:800;color:'+(isLive?'#ff4444':'rgba(255,149,0,0.6)')+';margin-top:2px;text-align:right;">' +
+          (isDone ? '' : isLive ? s.pct : s.pct) +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function lrLoadSeller(idx) {
+  lrCurrent = idx;
+  var s = lrSellers[idx];
+  if (!s) return;
+  lrRefreshPoolNote();
+  var g = function (id) { return document.getElementById(id); };
+  var av = g('lr-av');
+  var buyBtn = g('lr-buy-btn');
+  if (!av || !buyBtn) return;
+  av.textContent = s.av;
+  av.style.background = s.color;
+  var n;
+  if ((n = g('lr-name'))) n.textContent = s.name;
+  if ((n = g('lr-handle'))) n.textContent = s.handle;
+  if ((n = g('lr-cat'))) n.textContent = s.cat;
+  if ((n = g('lr-claim'))) n.textContent = s.claim;
+  if ((n = g('lr-emoji'))) n.textContent = s.emoji;
+  if ((n = g('lr-prod'))) n.textContent = s.prod;
+  if ((n = g('lr-desc'))) n.textContent = s.desc;
+  if ((n = g('lr-price'))) n.textContent = '$' + s.price;
+  if ((n = g('lr-retail'))) n.textContent = '$' + s.retail;
+  if ((n = g('lr-pct'))) n.textContent = s.pct;
+  if ((n = g('lr-stock'))) n.textContent = s.stock + ' left';
+  if ((n = g('lr-buyers'))) n.textContent = s.buyers + ' people';
+  buyBtn.textContent = '⚡ Buy now — $' + s.price;
+  if ((n = g('lr-round-counter'))) n.textContent = 'Round ' + (idx+1) + ' of ' + lrSellers.length;
+  lrBoughtCount = s.buyers;
+  lrRoundSec = 180;
+  lrRenderQueue();
+}
+
+function lrJumpTo(idx) {
+  if (idx < lrCurrent) return; // can't go back
+  clearInterval(lrInterval);
+  lrLoadSeller(idx);
+  lrStartRound();
+}
+
+function lrStartRound() {
+  clearInterval(lrInterval);
+  lrInterval = setInterval(function() {
+    lrRoundSec--;
+    // Update bar
+    var bar = document.getElementById('lr-bar');
+    var barLbl = document.getElementById('lr-bar-label');
+    if (!bar || !barLbl) return;
+    var pct = (lrRoundSec / 180) * 100;
+    bar.style.width = pct + '%';
+    // Color bar red->orange as time runs out
+    if (lrRoundSec < 30) {
+      bar.style.background = 'linear-gradient(90deg,#ff0000,#ff4444)';
+      bar.style.animation = 'btn-pulse 0.5s infinite';
+    } else if (lrRoundSec < 60) {
+      bar.style.background = 'linear-gradient(90deg,#C0000A,#ff6600)';
+    }
+    // Update label
+    var bm = Math.floor(lrRoundSec / 60); var bs = lrRoundSec % 60;
+    barLbl.textContent = bm + ':' + String(bs).padStart(2,'0');
+    // Simulate buys
+    if (lrRoundSec % 14 === 0 && lrRoundSec > 0) {
+      lrBoughtCount++;
+      lrSellers[lrCurrent].buyers = lrBoughtCount;
+      lrSellers[lrCurrent].stock = Math.max(0, lrSellers[lrCurrent].stock - 1);
+      var simBy = document.getElementById('lr-buyers');
+      var simSt = document.getElementById('lr-stock');
+      if (simBy) simBy.textContent = lrBoughtCount + ' people';
+      if (simSt) simSt.textContent = lrSellers[lrCurrent].stock + ' left';
+    }
+    // Round ends
+    if (lrRoundSec <= 0) {
+      clearInterval(lrInterval);
+      lrRoundEnd();
+    }
+  }, 1000);
+}
+
+function lrRoundEnd() {
+  var badge = document.getElementById('lr-on-air-badge');
+  var next = lrCurrent + 1;
+  if (next >= lrSellers.length) {
+    if (badge) badge.textContent = '↺ NEW RANDOM DRAW';
+    setTimeout(function () {
+      lrSellers = lrTonightLineup();
+      lrCurrent = 0;
+      lrLoadSeller(0);
+      lrStartRound();
+      var b = document.getElementById('lr-on-air-badge');
+      if (b) b.textContent = '● ON AIR';
+    }, 3000);
+    return;
+  }
+  if (badge) badge.textContent = '→ NEXT UP';
+  setTimeout(function () {
+    lrLoadSeller(next);
+    lrStartRound();
+    var b = document.getElementById('lr-on-air-badge');
+    if (b) b.textContent = '● ON AIR';
+    var barEl = document.getElementById('lr-bar');
+    if (barEl) {
+      barEl.style.background = '';
+      barEl.style.animation = '';
+    }
+  }, 2500);
+}
+
+function lrBuy() {
+  var s = lrSellers[lrCurrent];
+  if (!s) return;
+  if (s.stock <= 0) { alert('Sold out!'); return; }
+  if (typeof window.openCheckout !== 'function') {
+    alert('Checkout is still loading. Wait a moment and try again.');
+    return;
+  }
+  window.openCheckout({
+    source: 'lightning',
+    item: s.prod,
+    priceLabel: '$' + s.price,
+    priceNum: s.price,
+    host: s.name,
+    emoji: s.emoji,
+    afterCommit: function () {
+      s.stock--; s.buyers++; lrBoughtCount++;
+      var stEl = document.getElementById('lr-stock');
+      var byEl = document.getElementById('lr-buyers');
+      if (stEl) stEl.textContent = s.stock + ' left';
+      if (byEl) byEl.textContent = s.buyers + ' people';
+    },
+    onSuccessUI: function () {
+      var notif = document.createElement('div');
+      notif.className = 'lr-bought-notif';
+      notif.setAttribute('role', 'status');
+      notif.textContent = '✅ Order placed — ' + s.prod + '!';
+      document.body.appendChild(notif);
+      setTimeout(function(){ if (notif.parentNode) notif.parentNode.removeChild(notif); }, 2500);
+      var btn = document.getElementById('lr-buy-btn');
+      if (btn) {
+        btn.textContent = '✅ Bought!'; btn.style.background = '#1a7a00'; btn.style.animation = 'none';
+        setTimeout(function(){ btn.textContent = '⚡ Buy now — $'+s.price; btn.style.background=''; btn.style.animation=''; }, 2500);
+      }
+    }
+  });
+}
+
+// Global timer (time until next Lightning Round starts, based on real clock)
+function lrGlobalTimer() {
+  var eh = document.getElementById('lr-h');
+  var em = document.getElementById('lr-m');
+  var es = document.getElementById('lr-s');
+  if (!eh || !em || !es) return;
+  var now = new Date();
+  var next = new Date(now);
+  next.setHours(now.getHours() + 1, 0, 0, 0);
+  var diff = Math.max(0, next - now);
+  var h = Math.floor(diff/3600000);
+  var m = Math.floor((diff%3600000)/60000);
+  var sec = Math.floor((diff%60000)/1000);
+  eh.textContent = String(h).padStart(2,'0');
+  em.textContent = String(m).padStart(2,'0');
+  es.textContent = String(sec).padStart(2,'0');
+}
+
+function lrWatchingTick() {
+  var w = document.getElementById('lr-watching');
+  if (!w) return;
+  lrWatching += Math.floor(Math.random()*12)-4;
+  w.textContent = lrWatching.toLocaleString() + ' watching';
+}
+
+function lrRefreshPoolNote() {
+  var el = document.getElementById('lr-pool-note');
+  if (!el) return;
+  var sess = window.SESSION;
+  var users = window.USERS;
+  if (sess && users && users[sess.email] && users[sess.email].seller && users[sess.email].seller.lightningApplication) {
+    el.style.display = 'block';
+    el.textContent = 'You’ve applied for Lightning Round — selection is random. This lineup is a fresh draw from the eligible creator pool (demo).';
+  } else {
+    el.style.display = 'none';
+    el.textContent = '';
+  }
+}
+
+window.lrBuy = lrBuy;
+window.lrJumpTo = lrJumpTo;
+window.lrRefreshPoolNote = lrRefreshPoolNote;
+window.__lrResumePageTimers = function () {
+  if (window.__lrTimersRunning) return;
+  window.__lrTimersRunning = true;
+  lrGlobalTimer();
+  lrGlobalTimerId = setInterval(lrGlobalTimer, 1000);
+  lrWatchingId = setInterval(lrWatchingTick, 2800);
+  lrStartRound();
+};
+window.__lrStopPageTimers = function () {
+  window.__lrTimersRunning = false;
+  clearInterval(lrInterval);
+  lrInterval = null;
+  if (lrGlobalTimerId != null) { clearInterval(lrGlobalTimerId); lrGlobalTimerId = null; }
+  if (lrWatchingId != null) { clearInterval(lrWatchingId); lrWatchingId = null; }
+};
+try {
+  lrLoadSeller(0);
+} catch (eLR) {
+  console.warn('Lightning UI init:', eLR);
+}
+})();
+</script>
+</div>
+<div id="p-following" class="pg" style="display:none;"><style>
+.fol-gate { text-align:center; padding:80px 40px; }
+.fol-gate h2 { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:#1a0000; letter-spacing:-0.5px; margin-bottom:10px; }
+.fol-gate p { font-size:15px; color:#6b5050; margin-bottom:24px; }
+.fol-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+.fol-card { border:1.5px solid #FFD6D6; border-radius:12px; overflow:hidden; background:#fff; }
+.fol-card-top { padding:16px 18px 14px; }
+.fol-card-head { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.fol-av { width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:16px; font-weight:800; color:#fff; flex-shrink:0; }
+.fol-name { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:#1a0000; }
+.fol-handle { font-size:12px; color:#6b5050; }
+.fol-live-strip { background:#E8000D; padding:10px 18px; display:flex; align-items:center; justify-content:space-between; }
+.fol-live-info { font-size:12px; color:#fff; font-weight:600; }
+.fol-live-viewers { font-size:11px; color:rgba(255,220,220,0.85); }
+.fol-watch-btn { background:#fff; color:#E8000D; border:none; padding:6px 14px; border-radius:6px; font-size:12px; font-weight:800; font-family:'DM Sans',sans-serif; cursor:pointer; }
+.fol-offline { padding:8px 18px 14px; font-size:12px; color:#6b5050; display:flex; align-items:center; justify-content:space-between; }
+.fol-unfollow { font-size:11px; color:#6b5050; background:none; border:1px solid #FFD6D6; border-radius:99px; padding:3px 10px; cursor:pointer; font-family:'DM Sans',sans-serif; }
+.fol-unfollow:hover { background:#FFF0F0; color:#E8000D; border-color:#E8000D; }
+</style><nav>
+  <a href="#" class="logo" onclick="go('home');return false;">light<span>shop</span></a>
+  <div class="nav-links">
+    <a href="#" onclick="go('watch');return false;">Watch</a>
+    <a href="#" onclick="go('home');return false;">Home</a>
+    <span style="font-size:14px;font-weight:700;color:#E8000D;">⭐ Following</span>
+  </div>
+  <div class="nav-actions">
+    <a href="#" class="btn-outline" onclick="go('watch');return false;">Watch</a>
+    <a href="#" class="btn-solid" onclick="go('sell');return false;">💰 Sell</a>
+  </div>
+</nav>
+<div class="section-hero-red">
+  <div class="section-shell-1000">
+    <div class="kicker-inverse">Your feed</div>
+    <div style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:#fff;letter-spacing:-1px;">Following</div>
+  </div>
+</div>
+<div class="section-shell-1000-pad">
+  <div id="fol-content"></div>
+</div>
+<footer>
+  <span>© 2026 Lightshop.</span>
+  <div>
+    <a href="#" onclick="go('about');return false;">About</a>
+    <a href="#" onclick="go('privacy');return false;">Privacy</a>
+    <a href="#" onclick="go('terms');return false;">Terms</a>
+  </div>
+</footer>
+
+</div>
+<div id="p-sell" class="pg" style="display:none;"><style>
+.sell-gate { text-align:center; padding:80px 40px; }
+.sell-stat { background:rgba(255,255,255,0.12); border-radius:10px; padding:16px 20px; }
+.sell-stat-label { font-size:11px; color:rgba(255,220,220,0.7); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:4px; }
+.sell-stat-val { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:#fff; }
+.sell-prod-row { display:flex; align-items:center; gap:14px; padding:14px 16px; border:1.5px solid #FFD6D6; border-radius:10px; background:#fff; margin-bottom:10px; }
+.sell-prod-emoji { font-size:26px; width:44px; text-align:center; flex-shrink:0; }
+.sell-prod-name { font-size:15px; font-weight:600; color:#1a0000; }
+.sell-prod-price { font-size:13px; color:#6b5050; margin-top:2px; }
+.sell-go-live { width:100%; padding:20px; background:#E8000D; color:#fff; border:none; border-radius:12px; font-size:20px; font-weight:800; font-family:'DM Sans',sans-serif; cursor:pointer; box-shadow:0 8px 28px rgba(232,0,13,.5); animation:btn-pulse 2s infinite; letter-spacing:0.3px; }
+.sell-go-live:hover { background:#b50009; }
+</style><nav>
+  <a href="#" class="logo" onclick="go('home');return false;">light<span>shop</span></a>
+  <div class="nav-links">
+    <a href="#" onclick="go('watch');return false;">Watch</a>
+    <a href="#" onclick="go('home');return false;">Home</a>
+    <span style="font-size:14px;font-weight:700;color:#E8000D;">💰 Sell</span>
+  </div>
+  <div class="nav-actions">
+    <a href="#" class="btn-outline" onclick="go('watch');return false;">Watch</a>
+    <a href="#" class="btn-solid" onclick="go('sell');return false;">💰 Sell</a>
+  </div>
+</nav>
+<div id="sell-content"></div>
+<footer>
+  <span>© 2026 Lightshop.</span>
+  <div>
+    <a href="#" onclick="go('about');return false;">About</a>
+    <a href="#" onclick="go('privacy');return false;">Privacy</a>
+    <a href="#" onclick="go('terms');return false;">Terms</a>
+  </div>
+</footer>
+</div>
+<div id="p-history" class="pg" style="display:none;"><style>
+.hist-empty { text-align:center; padding:80px 40px; }
+.hist-row { display:flex; align-items:center; gap:16px; padding:16px 20px; border-bottom:1px solid #FFD6D6; background:#fff; }
+.hist-row:last-child { border-bottom:none; }
+.hist-emoji { font-size:28px; width:48px; text-align:center; flex-shrink:0; }
+.hist-item { font-size:15px; font-weight:600; color:#1a0000; }
+.hist-meta { font-size:12px; color:#6b5050; margin-top:3px; }
+.hist-price { font-size:16px; font-weight:800; color:#E8000D; flex-shrink:0; font-family:'Syne',sans-serif; }
+.hist-type-badge { font-size:10px; font-weight:700; padding:2px 8px; border-radius:4px; flex-shrink:0; }
+</style><nav>
+  <a href="#" class="logo" onclick="go('home');return false;">light<span>shop</span></a>
+  <div class="nav-links">
+    <a href="#" onclick="go('watch');return false;">Watch</a>
+    <a href="#" onclick="go('home');return false;">Home</a>
+    <span style="font-size:14px;font-weight:700;color:#E8000D;">🎟️ History</span>
+  </div>
+  <div class="nav-actions">
+    <a href="#" class="btn-outline" onclick="go('watch');return false;">Watch</a>
+    <a href="#" class="btn-solid" onclick="go('sell');return false;">💰 Sell</a>
+  </div>
+</nav>
+<div class="section-hero-red">
+  <div style="max-width:800px;margin:0 auto;">
+    <div class="kicker-inverse">Your activity</div>
+    <div style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:#fff;letter-spacing:-1px;">History</div>
+  </div>
+</div>
+<div style="max-width:800px;margin:0 auto;padding:36px 40px;">
+  <div id="hist-content"></div>
+</div>
+<footer>
+  <span>© 2026 Lightshop.</span>
+  <div>
+    <a href="#" onclick="go('about');return false;">About</a>
+    <a href="#" onclick="go('privacy');return false;">Privacy</a>
+    <a href="#" onclick="go('terms');return false;">Terms</a>
+  </div>
+</footer>
+</div>
+
+<div id="p-about" class="pg" style="display:none"><style>
+.about-hero { background: #E8000D; padding: 100px 40px; text-align: center; }
+.about-hero h1 { font-family: 'Syne', sans-serif; font-size: 56px; font-weight: 800; color: #fff; letter-spacing: -2px; max-width: 700px; margin: 0 auto 20px; line-height: 1.05; }
+.about-hero h1 em { color: #E8000D; font-style: normal; }
+.about-hero p { font-size: 18px; color: rgba(255,220,220,0.85); max-width: 520px; margin: 0 auto; font-weight: 300; line-height: 1.7; }
+.prose-section { max-width: 720px; margin: 0 auto; padding: 72px 40px; }
+.prose-section h2 { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 16px; }
+.prose-section p { font-size: 16px; color: #555; line-height: 1.8; margin-bottom: 20px; font-weight: 300; }
+.values-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin: 48px 40px; max-width: 1120px; margin-left: auto; margin-right: auto; }
+.value-card { border: 1px solid var(--border); border-radius: 14px; padding: 28px 24px; }
+.value-icon { font-size: 32px; margin-bottom: 14px; }
+.value-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.value-desc { font-size: 14px; color: #666; line-height: 1.6; font-weight: 300; }
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 24px; }
+.team-card { text-align: center; }
+.team-avatar { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: #fff; margin: 0 auto 12px; }
+.team-name { font-size: 15px; font-weight: 500; margin-bottom: 2px; }
+.team-role { font-size: 13px; color: var(--muted); }
+.stat-strip { background: #FFF0F0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 48px 40px; display: flex; justify-content: center; gap: 80px; }
+.big-stat { text-align: center; }
+.big-num { font-family: 'Syne', sans-serif; font-size: 40px; font-weight: 800; letter-spacing: -1px; }
+.big-label { font-size: 14px; color: var(--muted); margin-top: 4px; }
+</style><nav>
+  <a href="#" class="logo" onclick="go('home');return false;">light<span>shop</span></a>
+  <div class="nav-links">
+    <a href="#" onclick="go('watch');return false;">Watch</a>
+    <a href="#" onclick="go('lightning');return false;">Lightning</a>
+    <a href="#" onclick="go('home');return false;">Home</a>
+  </div>
+  <div class="nav-actions">
+    <a href="#" class="btn-outline" onclick="go('watch');return false;">Join a stream</a>
+  </div>
+</nav><div class="about-hero">
+  <h1>Shopping is more fun <em>live.</em></h1>
+  <p>We built Lightshop because we believed the future of commerce is real-time, human, and interactive.</p>
+</div>
+
+<div class="stat-strip">
+  <div class="big-stat"><div class="big-num">2026</div><div class="big-label">Founded</div></div>
+  <div class="big-stat"><div class="big-num">2.4M+</div><div class="big-label">Shoppers</div></div>
+  <div class="big-stat"><div class="big-num">18K+</div><div class="big-label">Creators</div></div>
+  <div class="big-stat"><div class="big-num">340</div><div class="big-label">Live right now</div></div>
+</div>
+
+<div class="prose-section">
+  <h2>Our story</h2>
+  <p>Lightshop started with a simple frustration: online shopping felt cold. You'd scroll through static photos, read reviews written by strangers, and click "buy" hoping for the best. There was no way to ask questions, see the product in real life, or feel the energy of a great find.</p>
+  <p>We set out to fix that. By combining live video with real-time commerce, we created a space where sellers can show — not just tell — and where shoppers can engage, ask, and decide with confidence.</p>
+  <p>Today, thousands of creators and small businesses go live on Lightshop every day, reaching audiences who genuinely want what they're selling. And millions of shoppers tune in not just to buy, but to be entertained, informed, and delighted.</p>
+</div>
+
+<div class="values-grid">
+  <div class="value-card">
+    <div class="value-icon">🎯</div>
+    <div class="value-title">Authenticity first</div>
+    <div class="value-desc">No staged photoshoots. What you see is what you get — real products, real people, real time.</div>
+  </div>
+  <div class="value-card">
+    <div class="value-icon">🤝</div>
+    <div class="value-title">Community over algorithm</div>
+    <div class="value-desc">We surface creators based on quality and trust, not whoever pays the most for placement.</div>
+  </div>
+  <div class="value-card">
+    <div class="value-icon">⚡</div>
+    <div class="value-title">Speed matters</div>
+    <div class="value-desc">Flash deals, live inventory, instant checkout. Commerce at the speed of conversation.</div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <div class="section-title">The team</div>
+  </div>
+  <div class="team-grid">
+    <div class="team-card">
+      <div class="team-avatar" style="background:#C0000A;">LN</div>
+      <div class="team-name">Luca Nardo</div>
+      <div class="team-role">Co-founder &amp; CEO</div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar" style="background:#E8000D;">TM</div>
+      <div class="team-name">Tiago Martins</div>
+      <div class="team-role">Co-founder</div>
+    </div>
+  </div>
+</section><footer>
+  <span>© 2026 Lightshop.</span>
+  <div>
+    <a href="#" onclick="go('about');return false;">About</a>
+    <a href="#" onclick="go('careers');return false;">Careers</a>
+    <a href="#" onclick="go('privacy');return false;">Privacy</a>
+    <a href="#" onclick="go('terms');return false;">Terms</a>
+  </div>
+</footer></div>
+<div id="p-privacy" class="pg" style="display:none"><style>
+.legal-body { max-width: 720px; margin: 0 auto; padding: 64px 40px 80px; }
+.legal-body h2 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; margin: 40px 0 12px; letter-spacing: -0.3px; }
+.legal-body h2:first-of-type { margin-top: 0; }
+.legal-body p { font-size: 15px; color: #555; line-height: 1.8; margin-bottom: 16px; font-weight: 300; }
+.legal-body ul { padding-left: 20px; margin-bottom: 16px; }
+.legal-body li { font-size: 15px; color: #555; line-height: 1.8; margin-bottom: 6px; font-weight: 300; }
+.legal-meta { font-size: 13px; color: var(--muted); margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+.toc { background: var(--cream); border-radius: 12px; padding: 20px 24px; margin-bottom: 40px; }
+.toc-title { font-size: 13px; font-weight: 600; margin-bottom: 10px; color: var(--black); }
+.toc a { display: block; font-size: 13px; color: #E8000D; text-decoration: none; margin-bottom: 4px; }
+.toc a:hover { text-decoration: underline; }
+</style><nav>
+  <a href="#" class="logo" onclick="go('home');return false;">light<span>shop</span></a>
+  <div class="nav-links">
+    <a href="#" onclick="go('watch');return false;">Watch</a>
+    <a href="#" onclick="go('lightning');return false;">Lightning</a>
+    <a href="#" onclick="go('home');return false;">Home</a>
+  </div>
+  <div class="nav-actions">
+    <a href="#" class="btn-outline" onclick="go('watch');return false;">Join a stream</a>
+  </div>
+</nav><div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="page-label">Legal</div>
+    <h1>Privacy Policy</h1>
+    <p>How we collect, use, and protect your information.</p>
+  </div>
+</div>
+
+<div class="legal-body">
+  <div class="legal-meta">Last updated: April 11, 2026</div>
+
+  <div class="toc">
+    <div class="toc-title">Contents</div>
+    <a href="#collect">1. What we collect</a>
+    <a href="#storage">2. Browser storage (this app)</a>
+    <a href="#use">3. How we use your data</a>
+    <a href="#share">4. Who we share it with</a>
+    <a href="#cookies">5. Cookies &amp; analytics</a>
+    <a href="#rights">6. Your rights</a>
+    <a href="#security">7. Security</a>
+    <a href="#contact">8. Contact us</a>
+  </div>
+
+  <h2 id="collect">1. What we collect</h2>
+  <p>When you use Lightshop, we collect information you provide directly (like your name, email address, and payment information when you make a purchase), information generated by your use of our services (like your viewing history, purchases, and interactions with streams), and technical data (like your IP address, browser type, and device information).</p>
+  <p>In the default demo deployment, checkout card fields are not sent to a payment processor; see <strong>Terms → Purchases</strong> for the demo-checkout notice.</p>
+  <p>We collect only what we need to provide a great service. We don't buy or broker data about you from third parties.</p>
+
+  <h2 id="storage">2. Browser storage (this app)</h2>
+  <p>This deployment stores certain data only on your device using the browser's <strong>localStorage</strong> API (nothing is sent to our servers unless you later connect a backend):</p>
+  <ul>
+    <li><code>dl_users</code> — demo accounts you create (email, hashed password placeholder, name, following list, and related preferences).</li>
+    <li><code>dl_session</code> — which account is currently signed in.</li>
+  </ul>
+  <p>Clearing site data in your browser removes this information. If you ship a production backend, replace or migrate this storage and update this section accordingly.</p>
+
+  <h2 id="use">3. How we use your data</h2>
+  <p>We use the information we collect to:</p>
+  <ul>
+    <li>Operate and improve the Lightshop platform</li>
+    <li>Process your orders and payments</li>
+    <li>Send you notifications about streams you follow</li>
+    <li>Personalise your discovery feed based on your interests</li>
+    <li>Detect fraud and keep our platform safe</li>
+    <li>Respond to your support requests</li>
+    <li>Send you product updates (you can opt out at any time)</li>
+  </ul>
+  <p>We do not sell your personal data to advertisers. We do not let advertisers target you based on your shopping behaviour on Lightshop.</p>
+
+  <h2 id="share">4. Who we share it with</h2>
+  <p>We share data with third parties only as necessary to run Lightshop — for example, with payment processors to complete your transactions, cloud providers to store our data, and analytics providers to understand how the platform is used.</p>
+  <p>If you make a purchase, the seller (host) receives your name and shipping address to fulfil your order. Hosts do not receive your payment details.</p>
+
+  <h2 id="cookies">5. Cookies &amp; analytics</h2>
+  <p>We use cookies to keep you logged in, remember your preferences, and understand how people use Lightshop. You can control cookies in your browser settings. Disabling cookies may limit some functionality.</p>
+  <p>If you enable privacy-friendly analytics (for example Plausible) via site configuration, page views may be counted without cross-site tracking cookies; review your analytics provider's documentation.</p>
+
+  <h2 id="rights">6. Your rights</h2>
+  <p>Depending on where you live, you may have the right to access, correct, or delete your personal data; to restrict or object to how we process it; and to receive a copy of it in a portable format.</p>
+  <p>To exercise any of these rights, email us at <strong><a href="mailto:privacy@lightshop.com">privacy@lightshop.com</a></strong>. We'll respond within 30 days.</p>
+
+  <h2 id="security">7. Security</h2>
+  <p>We use industry-standard security practices — including encryption in transit and at rest — to protect your data. No system is perfectly secure, but we take the protection of your information seriously and review our practices regularly.</p>
+
+  <h2 id="contact">8. Contact us</h2>
+  <p>If you have questions about this policy or how we handle your data, contact us at <strong><a href="mailto:privacy@lightshop.com">privacy@lightshop.com</a></strong>.</p>
+</div>
+<footer>
+  <span>© 2026 Lightshop.</span>
+  <div>
+    <a href="#" onclick="go('about');return false;">About</a>
+    <a href="#" onclick="go('careers');return false;">Careers</a>
+    <a href="#" onclick="go('privacy');return false;">Privacy</a>
+    <a href="#" onclick="go('terms');return false;">Terms</a>
+  </div>
+</footer>
+</div>
+<div id="p-terms" class="pg" style="display:none"><style>
+.legal-body { max-width: 720px; margin: 0 auto; padding: 64px 40px 80px; }
+.legal-body h2 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; margin: 40px 0 12px; letter-spacing: -0.3px; }
+.legal-body p { font-size: 15px; color: #555; line-height: 1.8; margin-bottom: 16px; font-weight: 300; }
+.legal-body ul { padding-left: 20px; margin-bottom: 16px; }
+.legal-body li { font-size: 15px; color: #555; line-height: 1.8; margin-bottom: 6px; font-weight: 300; }
+.legal-meta { font-size: 13px; color: var(--muted); margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+.toc { background: var(--cream); border-radius: 12px; padding: 20px 24px; margin-bottom: 40px; }
+.toc-title { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+.toc a { display: block; font-size: 13px; color: #E8000D; text-decoration: none; margin-bottom: 4px; }
+.toc a:hover { text-decoration: underline; }
+</style><nav>
+  <a href="#" class="logo" onclick="go('home');return false;">light<span>shop</span></a>
+  <div class="nav-links">
+    <a href="#" onclick="go('watch');return false;">Watch</a>
+    <a href="#" onclick="go('lightning');return false;">Lightning</a>
+    <a href="#" onclick="go('home');return false;">Home</a>
+  </div>
+  <div class="nav-actions">
+    <a href="#" class="btn-outline" onclick="go('watch');return false;">Join a stream</a>
+  </div>
+</nav><div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="page-label">Legal</div>
+    <h1>Terms of Service</h1>
+    <p>The rules for using Lightshop — please read them.</p>
+  </div>
+</div>
+
+<div class="legal-body">
+  <div class="legal-meta">Last updated: April 11, 2026</div>
+
+  <div class="toc">
+    <div class="toc-title">Contents</div>
+    <a href="#use">1. Using Lightshop</a>
+    <a href="#accounts">2. Accounts</a>
+    <a href="#purchases">3. Purchases</a>
+    <a href="#hosts">4. Hosts & sellers</a>
+    <a href="#prohibited">5. Prohibited conduct</a>
+    <a href="#ip">6. Intellectual property</a>
+    <a href="#liability">7. Limitation of liability</a>
+    <a href="#termination">8. Termination</a>
+    <a href="#contact">9. Contact</a>
+  </div>
+
+  <h2 id="use">1. Using Lightshop</h2>
+  <p>By accessing or using Lightshop, you agree to these Terms. If you don't agree, please don't use the platform. We may update these Terms from time to time — continued use after changes means you accept the new Terms.</p>
+  <p>You must be at least 16 years old to use Lightshop. By using the platform, you confirm you meet this requirement.</p>
+
+  <h2 id="accounts">2. Accounts</h2>
+  <p>You're responsible for keeping your account credentials secure and for all activity that happens under your account. If you suspect unauthorised access, contact us immediately at <a href="mailto:legal@lightshop.com">legal@lightshop.com</a>.</p>
+
+  <h2 id="purchases">3. Purchases</h2>
+  <p>When you make a purchase on Lightshop, you're entering into a contract with the seller (host), not with Lightshop. Lightshop processes payments on behalf of sellers and facilitates fulfilment, but is not responsible for the quality or delivery of products unless stated otherwise.</p>
+  <p>Returns and refunds are handled per each seller's stated policy, displayed before checkout. If a seller fails to fulfil an order, contact us and we'll help resolve the dispute.</p>
+  <p><strong>Demo checkout:</strong> In the default static deployment, the checkout modal simulates payment in the browser only. No real card processing occurs until you integrate Stripe (or another processor) on a server you control. Do not enter real payment credentials expecting a live charge in demo mode.</p>
+
+  <h2 id="hosts">4. Hosts & sellers</h2>
+  <p>Hosts are responsible for the accuracy of their product listings, the quality of goods sold, and compliance with all applicable laws. By hosting on Lightshop, you agree not to sell counterfeit, prohibited, or misrepresented goods.</p>
+  <p>Lightshop takes a commission on sales. Commission rates are disclosed in your host dashboard and may change with 30 days' notice.</p>
+
+  <h2 id="prohibited">5. Prohibited conduct</h2>
+  <p>You may not use Lightshop to:</p>
+  <ul>
+    <li>Sell counterfeit, illegal, or dangerous goods</li>
+    <li>Harass, threaten, or abuse other users or hosts</li>
+    <li>Post spam, fake reviews, or misleading information</li>
+    <li>Attempt to circumvent our payment systems</li>
+    <li>Scrape or systematically extract data from the platform</li>
+    <li>Impersonate another person or entity</li>
+  </ul>
+  <p>Violations may result in account suspension or permanent ban.</p>
+
+  <h2 id="ip">6. Intellectual property</h2>
+  <p>Lightshop and its content (logos, designs, code) are owned by Lightshop Inc. You may not copy, reproduce, or distribute them without permission. Content you create and share on Lightshop remains yours — you grant us a licence to display it on the platform.</p>
+
+  <h2 id="liability">7. Limitation of liability</h2>
+  <p>Lightshop is provided "as is." We make no warranties about uptime, accuracy, or fitness for a particular purpose. To the maximum extent permitted by law, Lightshop's liability to you for any claim is limited to the amount you paid us in the 12 months preceding the claim.</p>
+
+  <h2 id="termination">8. Termination</h2>
+  <p>You can stop using Lightshop at any time. We can suspend or terminate your account if you violate these Terms, with or without notice depending on severity. Provisions that should survive termination (like IP ownership and limitation of liability) will do so.</p>
+
+  <h2 id="contact">9. Contact</h2>
+  <p>Questions about these Terms? Email us at <strong><a href="mailto:legal@lightshop.com">legal@lightshop.com</a></strong>.</p>
+</div>
+<footer>
+  <span>© 2026 Lightshop.</span>
+  <div>
+    <a href="#" onclick="go('about');return false;">About</a>
+    <a href="#" onclick="go('careers');return false;">Careers</a>
+    <a href="#" onclick="go('privacy');return false;">Privacy</a>
+    <a href="#" onclick="go('terms');return false;">Terms</a>
+  </div>
+</footer>
+</div>
+<div id="p-careers" class="pg" style="display:none"><style>
+.perks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-bottom: 64px; }
+.perk-card { border: 1px solid var(--border); border-radius: 12px; padding: 22px 20px; background: var(--white); }
+.perk-icon { font-size: 28px; margin-bottom: 10px; }
+.perk-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.perk-desc { font-size: 13px; color: var(--muted); line-height: 1.5; font-weight: 300; }
+.jobs-list { display: flex; flex-direction: column; gap: 1px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+.job-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 20px; padding: 18px 24px; background: var(--white); cursor: pointer; transition: background 0.15s; text-decoration: none; }
+.job-row:hover { background: var(--cream); }
+.job-row + .job-row { border-top: 1px solid var(--border); }
+.job-title { font-size: 15px; font-weight: 500; color: var(--black); margin-bottom: 4px; }
+.job-meta { font-size: 13px; color: var(--muted); display: flex; gap: 12px; }
+.job-tag { display: inline-block; font-size: 12px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 99px; color: var(--muted); }
+.job-arrow { font-size: 18px; color: var(--muted); }
+.dept-label { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; margin-top: 32px; }
+.no-role { text-align: center; padding: 48px; border: 1px dashed var(--border); border-radius: 12px; color: var(--muted); font-size: 14px; }
+</style><nav>
+  <a href="#" class="logo" onclick="go('home');return false;">light<span>shop</span></a>
+  <div class="nav-links">
+    <a href="#" onclick="go('watch');return false;">Watch</a>
+    <a href="#" onclick="go('lightning');return false;">Lightning</a>
+    <a href="#" onclick="go('home');return false;">Home</a>
+  </div>
+  <div class="nav-actions">
+    <a href="#" class="btn-outline" onclick="go('watch');return false;">Join a stream</a>
+  </div>
+</nav><div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="page-label">Careers</div>
+    <h1>Build the future of shopping</h1>
+    <p>We're a small, ambitious team on a big mission. Come help us shape how the world discovers and buys things.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-head"><div class="section-title">Why Lightshop</div></div>
+  <div class="perks-grid">
+    <div class="perk-card"><div class="perk-icon">🌍</div><div class="perk-title">Remote-first</div><div class="perk-desc">Work from anywhere. We care about output, not office hours.</div></div>
+    <div class="perk-card"><div class="perk-icon">📈</div><div class="perk-title">Equity for all</div><div class="perk-desc">Every full-time employee gets meaningful equity from day one.</div></div>
+    <div class="perk-card"><div class="perk-icon">🏥</div><div class="perk-title">Full health cover</div><div class="perk-desc">Medical, dental, and vision — 100% covered for you and your family.</div></div>
+    <div class="perk-card"><div class="perk-icon">📚</div><div class="perk-title">Learning budget</div><div class="perk-desc">$2,000/year for courses, books, conferences — whatever helps you grow.</div></div>
+    <div class="perk-card"><div class="perk-icon">🏖️</div><div class="perk-title">Unlimited PTO</div><div class="perk-desc">Take the time you need. We trust you to recharge properly.</div></div>
+    <div class="perk-card"><div class="perk-icon">🍜</div><div class="perk-title">Catered offsite</div><div class="perk-desc">We bring the whole team together twice a year — all expenses paid.</div></div>
+  </div>
+
+  <div class="dept-label">Engineering</div>
+  <div class="jobs-list">
+    <a href="#" class="job-row" onclick="return false;">
+      <div><div class="job-title">Senior Full-Stack Engineer</div><div class="job-meta"><span>Remote</span><span>·</span><span>Full-time</span></div></div>
+      <div style="display:flex;align-items:center;gap:12px;"><span class="job-tag">Engineering</span><span class="job-arrow">→</span></div>
+    </a>
+    <a href="#" class="job-row" onclick="return false;">
+      <div><div class="job-title">iOS Engineer</div><div class="job-meta"><span>Remote</span><span>·</span><span>Full-time</span></div></div>
+      <div style="display:flex;align-items:center;gap:12px;"><span class="job-tag">Engineering</span><span class="job-arrow">→</span></div>
+    </a>
+    <a href="#" class="job-row" onclick="return false;">
+      <div><div class="job-title">Infrastructure / DevOps Engineer</div><div class="job-meta"><span>Remote</span><span>·</span><span>Full-time</span></div></div>
+      <div style="display:flex;align-items:center;gap:12px;"><span class="job-tag">Engineering</span><span class="job-arrow">→</span></div>
+    </a>
+  </div>
+
+  <div class="dept-label">Product & Design</div>
+  <div class="jobs-list">
+    <a href="#" class="job-row" onclick="return false;">
+      <div><div class="job-title">Product Designer</div><div class="job-meta"><span>Remote</span><span>·</span><span>Full-time</span></div></div>
+      <div style="display:flex;align-items:center;gap:12px;"><span class="job-tag">Design</span><span class="job-arrow">→</span></div>
+    </a>
+    <a href="#" class="job-row" onclick="return false;">
+      <div><div class="job-title">Product Manager — Creator Tools</div><div class="job-meta"><span>Remote</span><span>·</span><span>Full-time</span></div></div>
+      <div style="display:flex;align-items:center;gap:12px;"><span class="job-tag">Product</span><span class="job-arrow">→</span></div>
+    </a>
+  </div>
+
+  <div class="dept-label">Growth & Marketing</div>
+  <div class="jobs-list">
+    <a href="#" class="job-row" onclick="return false;">
+      <div><div class="job-title">Head of Creator Partnerships</div><div class="job-meta"><span>Remote</span><span>·</span><span>Full-time</span></div></div>
+      <div style="display:flex;align-items:center;gap:12px;"><span class="job-tag">Growth</span><span class="job-arrow">→</span></div>
+    </a>
+    <a href="#" class="job-row" onclick="return false;">
+      <div><div class="job-title">Content Marketing Manager</div><div class="job-meta"><span>Remote</span><span>·</span><span>Full-time</span></div></div>
+      <div style="display:flex;align-items:center;gap:12px;"><span class="job-tag">Marketing</span><span class="job-arrow">→</span></div>
+    </a>
+  </div>
+
+  <div class="dept-label">Operations</div>
+  <div class="jobs-list">
+    <a href="#" class="job-row" onclick="return false;">
+      <div><div class="job-title">Trust & Safety Analyst</div><div class="job-meta"><span>Remote</span><span>·</span><span>Full-time</span></div></div>
+      <div style="display:flex;align-items:center;gap:12px;"><span class="job-tag">Operations</span><span class="job-arrow">→</span></div>
+    </a>
+  </div>
+
+  <p style="font-size:13px;color:var(--muted);margin-top:16px;">Don't see a role? Email us at <strong><a href="mailto:careers@lightshop.com">careers@lightshop.com</a></strong> — we hire for talent on an ongoing basis.</p>
+<footer>
+  <span>© 2026 Lightshop.</span>
+  <div>
+    <a href="#" onclick="go('about');return false;">About</a>
+    <a href="#" onclick="go('careers');return false;">Careers</a>
+    <a href="#" onclick="go('privacy');return false;">Privacy</a>
+    <a href="#" onclick="go('terms');return false;">Terms</a>
+  </div>
+</footer></div>
+
+<!-- ADD PRODUCT MODAL -->
+<div id="addprod-overlay" style="display:none;position:fixed;inset:0;z-index:999997;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:14px;width:100%;max-width:440px;margin:20px;box-shadow:0 20px 50px rgba(0,0,0,0.25);overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#C0000A,#7a0006);padding:22px 24px;display:flex;align-items:center;justify-content:space-between;">
+      <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff;">Add a product</div>
+      <button onclick="closeAddProduct()" style="background:rgba(255,255,255,0.15);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:16px;cursor:pointer;">x</button>
+    </div>
+    <div style="padding:22px 24px;">
+      <div style="margin-bottom:12px;">
+        <label style="font-size:11px;font-weight:700;color:#333;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.05em;">Product name</label>
+        <input id="p-name" type="text" placeholder="e.g. Air Trainer Pro" style="width:100%;padding:9px 12px;border:1.5px solid #FFD6D6;border-radius:7px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='#E8000D'" onblur="this.style.borderColor='#FFD6D6'"/>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#333;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.05em;">Price ($)</label>
+          <input id="p-price" type="number" placeholder="29.99" min="0" style="width:100%;padding:9px 12px;border:1.5px solid #FFD6D6;border-radius:7px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='#E8000D'" onblur="this.style.borderColor='#FFD6D6'"/>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#333;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.05em;">Stock qty</label>
+          <input id="p-stock" type="number" placeholder="100" min="1" style="width:100%;padding:9px 12px;border:1.5px solid #FFD6D6;border-radius:7px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='#E8000D'" onblur="this.style.borderColor='#FFD6D6'"/>
+        </div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:11px;font-weight:700;color:#333;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.05em;">Pick an icon</label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;" id="emoji-picker">
+          <button class="ep" onclick="pickEmoji(this,'shoe')" style="width:36px;height:36px;border:1.5px solid #FFD6D6;border-radius:7px;background:none;font-size:18px;cursor:pointer;" data-e="shoe">S</button>
+          <button class="ep" onclick="pickEmoji(this,'bag')" style="width:36px;height:36px;border:1.5px solid #FFD6D6;border-radius:7px;background:none;font-size:18px;cursor:pointer;" data-e="bag">B</button>
+          <button class="ep" onclick="pickEmoji(this,'beauty')" style="width:36px;height:36px;border:1.5px solid #FFD6D6;border-radius:7px;background:none;font-size:18px;cursor:pointer;" data-e="beauty">C</button>
+          <button class="ep" onclick="pickEmoji(this,'home')" style="width:36px;height:36px;border:1.5px solid #FFD6D6;border-radius:7px;background:none;font-size:18px;cursor:pointer;" data-e="home">H</button>
+          <button class="ep" onclick="pickEmoji(this,'tech')" style="width:36px;height:36px;border:1.5px solid #FFD6D6;border-radius:7px;background:none;font-size:18px;cursor:pointer;" data-e="tech">T</button>
+          <button class="ep" onclick="pickEmoji(this,'music')" style="width:36px;height:36px;border:1.5px solid #FFD6D6;border-radius:7px;background:none;font-size:18px;cursor:pointer;" data-e="music">M</button>
+        </div>
+        <input id="p-emoji" type="hidden" value="P"/>
+      </div>
+      <div id="addprod-err" style="display:none;color:#E8000D;font-size:12px;margin-bottom:10px;padding:7px 10px;background:#FFF0F0;border-radius:6px;"></div>
+      <button onclick="saveProduct()" style="width:100%;padding:12px;background:#E8000D;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;box-shadow:0 3px 14px rgba(232,0,13,0.35);">Save product</button>
+    </div>
+  </div>
+</div>
+
+<script defer src="./lightshop.js"></script>
+
+</body>
+</html>

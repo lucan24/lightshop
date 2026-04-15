@@ -1,0 +1,5 @@
+# After deploy: add one line with your absolute sitemap URL, e.g.
+# Sitemap: https://www.yourdomain.com/sitemap.xml
+
+User-agent: *
+Allow: /
